@@ -24,10 +24,13 @@ git pull
 ./scripts/demo.sh
 ```
 
-Das startet zwei Prozesse:
+Das startet drei Prozesse:
 
-1. Den Worker `uv run agent.py dev` in `livekit-agent/`.
-2. Den [Agents Playground](https://github.com/livekit/agents-playground) auf [http://127.0.0.1:3000](http://127.0.0.1:3000), mit dem Agent-Namen `nukemars`.
+1. Die lokale Overlay-Bridge `uv run python -m nukemars_agent.overlay_bridge` auf `http://127.0.0.1:8765` (für die Chrome-Extension).
+2. Den Worker `uv run agent.py dev` in `livekit-agent/`.
+3. Den [Agents Playground](https://github.com/livekit/agents-playground) auf [http://127.0.0.1:3000](http://127.0.0.1:3000), mit dem Agent-Namen `nukemars`.
+
+Für visuelle Klick- und Highlight-Animationen auf dem geteilten Behörden-Tab zusätzlich einmalig den Ordner [`chrome-extension/`](../chrome-extension/README.md) über `chrome://extensions` (Entwicklermodus → „Entpackte Erweiterung laden“) in Chrome laden. Ohne Extension funktioniert die Sprachbegleitung unverändert weiter.
 
 Der Checkout und die Logs liegen in `.demo/` und werden nicht committet. Beenden mit Ctrl-C. Ein Worker für das ganze Team reicht. Ein zweiter `agent.py dev` nimmt dieselben Jobs entgegen.
 
@@ -40,10 +43,10 @@ Im Worker-Log müssen zuerst diese Zeilen stehen:
 
 ## Daran reden
 
-1. Playground öffnen. **Agent name** muss `nukemars` sein. Steht dort `None`, den Namen eintragen.
-2. **Connect** klicken und das Mikrofon erlauben. Der Name wird nur in diesem Moment mitgeschickt. Ein schon verbundener Raum ohne Namen ruft den Worker nicht.
+1. Playground öffnet sich automatisch mit `agent=nukemars&autoconnect=1` und verbindet sich selbstständig, sobald der Agent-Name gesetzt ist. Falls Chrome beim ersten Mal fragt, Mikrofon erlauben (und ggf. Audio-Autoplay mit einem Klick freigeben).
+2. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm. Für die Demo: https://shop.asfinag.at/de/fahrzeugtypauswahl/ (nie bestellen).
 3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
-4. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm. Für die Demo: https://shop.asfinag.at/de/fahrzeugtypauswahl/ (nie bestellen).
+4. Optional: Ein Klick auf das Extension-Icon auf der Behördenseite pinnt den Tab und öffnet bzw. fokussiert den Playground automatisch.
 
 Der Agent führt noch auf Englisch durch den alten Reisepass-Ablauf. Er wird auf die Vignetten-Quest umgestellt (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
 

@@ -1,8 +1,8 @@
-# Vision: Amtswege als Quest
+# Vision: f* with bureaucracy — Amtswege als Quest
 
 ## Die Idee in einem Satz
 
-Wir machen aus einem Amtsweg ein Spiel: Die Person fragt, was sie erledigen will, bekommt einen kurzen Guide und spielt den Antrag dann auf der echten offiziellen Seite als **Quest mit Levels**. Ein Sprach-Agent (Mazed Percept-1) sieht ihren Browser-Tab und begleitet sie, eine Seitenleiste zeigt die Roadmap im Fog of War.
+**f* with bureaucracy** macht aus langweiligen, komplizierten Amtswegen ein Spiel: Die Person fragt, was sie erledigen will, bekommt einen kurzen Guide und spielt den Antrag dann auf der echten offiziellen Seite als **Quest mit Levels**. Ein Sprach-Agent (Mazed Percept-1) sieht ihren Browser-Tab, zeigt visuell die nächsten Schritte und begleitet sie; eine Seitenleiste zeigt die Roadmap im Fog of War. Er klickt nicht selbst.
 
 ## Warum
 

@@ -1,6 +1,6 @@
-# AGENTS.md — nukemars
+# AGENTS.md — f* with bureaucracy
 
-Hackathon-Projekt: **Amtswege in Österreich als Quest.** Frage → Guide mit Quellen → "Start quest" → die Person spielt den Antrag auf der echten offiziellen Seite. Rechts eine Seitenleiste (Chrome Extension) mit Roadmap, Fog of War und Level-ups; Mazed Percept-1 sieht den geteilten Tab und begleitet per Sprache.
+Hackathon-Projekt: **f* with bureaucracy** — Amtswege in Österreich als Quest. Frage → Guide mit Quellen → "Start quest" → die Person spielt den Antrag auf der echten offiziellen Seite. Eine Chrome Extension unterstützt visuell auf dem Tab bzw. per Seitenleiste (Roadmap, Fog of War, Level-ups); Mazed Percept-1 sieht den geteilten Tab und begleitet per Sprache. Technischer Dispatch-Name des Workers: `nukemars`.
 
 **Demo First:** ein Use Case, durchgängig und stabil. Nicht für alle Amtswege generalisieren.
 
@@ -11,9 +11,10 @@ Details: [`docs/vision.md`](docs/vision.md), [`docs/gamification.md`](docs/gamif
 | Ordner | Rolle |
 | --- | --- |
 | `frontend/` | Webseite: Frage, Guide mit Quellen, Button "Start quest" |
-| `extension/` | Chrome Extension: Side Panel (Roadmap, Fog of War, Level-up), Content Script für Feld-Checks |
+| `extension/` | Chrome Extension (Konzept): Side Panel (Roadmap, Fog of War, Level-up), Content Script für Feld-Checks |
+| `chrome-extension/` | Lauffähige Manifest-V3-Extension für visuelle Klick-/Highlight-Overlays & Playground-Auto-Open |
 | `retrieval-agent/` | Suche in Behördenquellen, `POST /ask`, Use-Case-Kontext |
-| `livekit-agent/` | LiveKit-Worker mit Mazed Percept-1, Quest-Begleiter. Demo: `./scripts/demo.sh` |
+| `livekit-agent/` | LiveKit-Worker mit Mazed Percept-1, Overlay-Tools & lokale Bridge. Demo: `./scripts/demo.sh` |
 | `mazed-integration/` | Quests: `flows/<use_case>.md` (lesbar), `quests/<use_case>.json` (für Extension + Worker) |
 | `docs/` | Vision, Architektur, Verträge, Flows, offene Fragen, Decisions |
 

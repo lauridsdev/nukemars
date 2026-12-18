@@ -53,8 +53,8 @@ def _replace_once(path: Path, old: str, new: str, marker: str) -> None:
 
 
 def _write_env_local(playground: Path, values: dict[str, str]) -> None:
-    config = f"""title: 'NukeMars Playground'
-description: 'Talk to the nukemars passport guide. English only.'
+    config = f"""title: 'f* with bureaucracy'
+description: 'Help through a boring, complicated government website. English only.'
 video_fit: 'contain'
 settings:
   editable: true
@@ -81,6 +81,7 @@ settings:
 def _patch_playground(playground: Path) -> None:
     config_hook = playground / "src/hooks/useConfig.tsx"
     playground_view = playground / "src/components/playground/Playground.tsx"
+    index_page = playground / "src/pages/index.tsx"
     _replace_once(
         config_hook,
         "  const [config, _setConfig] = useState<AppConfig>(defaultConfig);",
@@ -133,6 +134,42 @@ def _patch_playground(playground: Path) -> None:
 
   // Store attributes as an array with stable IDs to prevent disappearing while editing""",
         "nukemars: the agent name often arrives after the first render",
+    )
+    _replace_once(
+        playground_view,
+        """  useEffect(() => {
+    if (autoConnect && !hasConnected) {
+      startSession();
+    }
+  }, [autoConnect, hasConnected, startSession]);""",
+        """  // nukemars: wait until agentName is set before auto-connecting
+  useEffect(() => {
+    if (autoConnect && !hasConnected && tokenFetchOptions.agentName) {
+      startSession();
+    }
+  }, [autoConnect, hasConnected, startSession, tokenFetchOptions.agentName]);""",
+        "nukemars: wait until agentName is set before auto-connecting",
+    )
+    _replace_once(
+        index_page,
+        'import { useState } from "react";',
+        'import { useEffect, useState } from "react"; // nukemars: autoconnect from url',
+        "nukemars: autoconnect from url",
+    )
+    _replace_once(
+        index_page,
+        "  const [autoConnect, setAutoConnect] = useState(false);",
+        """  const [autoConnect, setAutoConnect] = useState(false);
+
+  // nukemars: honor autoconnect=1 in hash or query params
+  useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const searchParams = new URLSearchParams(window.location.search);
+    if (hashParams.get("autoconnect") === "1" || searchParams.get("autoconnect") === "1") {
+      setAutoConnect(true);
+    }
+  }, []);""",
+        "nukemars: honor autoconnect=1 in hash or query params",
     )
 
 

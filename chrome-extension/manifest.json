@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "f* with bureaucracy",
+  "version": "0.1.0",
+  "description": "Highlights the next step on a government website while the guide talks you through the process.",
+  "permissions": ["tabs", "alarms", "storage", "tabGroups"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "f* with bureaucracy: Click to pin this tab"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

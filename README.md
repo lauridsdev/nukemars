@@ -1,6 +1,6 @@
-# nukemars
+# f* with bureaucracy
 
-Hackathon-Projekt: **Amtswege als Quest.** Die Person fragt, was sie erledigen will, bekommt einen Guide mit Quellen und spielt den Antrag dann auf der echten offiziellen Seite als Quest mit Levels. Eine Seitenleiste (Chrome Extension) zeigt die Roadmap im Fog of War, und [Mazed Percept-1](https://percept.mazed.ai/) sieht den geteilten Tab und begleitet per Sprache.
+Hackathon-Projekt: **f* with bureaucracy** — Amtswege als Quest. Die Person fragt, was sie erledigen will, bekommt einen Guide mit Quellen und spielt den Antrag dann auf der echten offiziellen Seite als Quest mit Levels. Eine Chrome Extension hilft visuell auf dem Tab bzw. per Seitenleiste, und [Mazed Percept-1](https://percept.mazed.ai/) sieht den geteilten Tab und begleitet per Sprache. Der technische LiveKit-Name bleibt `nukemars`.
 
 Demo-Use-Case: **Digitale Vignette** im ASFINAG-Mautshop.
 
@@ -21,9 +21,10 @@ Im Playground muss **Agent name** `nukemars` sein, bevor du auf Connect klickst.
 | Ordner | Inhalt |
 | --- | --- |
 | [`frontend/`](frontend/README.md) | Webseite: Frage, Guide mit Quellen, Button "Start quest" |
-| [`extension/`](extension/README.md) | Chrome Extension: Seitenleiste mit Roadmap, Fog of War, Level-ups |
+| [`chrome-extension/`](chrome-extension/README.md) | Manifest-V3-Extension für Klick- und Highlight-Animationen auf dem geteilten Tab |
+| [`extension/`](extension/README.md) | Konzept für die Quest-Seitenleiste (Roadmap, Fog of War, Level-ups) |
 | [`retrieval-agent/`](retrieval-agent/README.md) | Guide aus österreichischen Behördenquellen, mit Quellen |
-| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1: Quest-Begleiter (Sprache und Tab) |
+| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1 (Quest-Begleiter, Overlay-Tools & lokale Bridge) |
 | [`mazed-integration/`](mazed-integration/README.md) | Quests pro Use Case (Levels, Fallen, Selektoren), gemeinsam genutzt |
 | [`docs/`](docs/) | Vision, Architektur, Schnittstellen, Recherche, offene Fragen |
 
