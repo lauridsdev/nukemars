@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "NukeMars Visual Guide",
+  "version": "0.1.0",
+  "description": "Displays live visual highlights and click animations triggered by the NukeMars LiveKit guide.",
+  "permissions": ["tabs", "alarms", "storage", "tabGroups"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "NukeMars Guide: Click to pin this tab"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
