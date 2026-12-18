@@ -1,0 +1,14 @@
+{
+  "use_case": "vignette",
+  "title": "Get your digital vignette",
+  "allowed_hosts": ["shop.asfinag.at"],
+  "levels": [
+    { "id": "vehicle", "title": "Choose your vehicle", "page": { "url_contains": "/fahrzeugtypauswahl/" } },
+    { "id": "product", "title": "Pick your vignette", "page": { "url_contains": "/maut-produkte/digitale-vignette/" } },
+    { "id": "cart", "title": "Check your cart", "page": { "url_contains": "/produktkauf/warenkorb/" } },
+    { "id": "plate", "title": "Your plate number", "page": { "url_contains": "/produktkauf/produktkonfiguration/" } },
+    { "id": "email", "title": "Your email", "page": { "url_contains": "/zahlungsinformation/" } },
+    { "id": "review", "title": "Final check", "page": { "url_contains": "/bestellubersicht/" } }
+  ],
+  "finish": { "title": "You place the order yourself" }
+}

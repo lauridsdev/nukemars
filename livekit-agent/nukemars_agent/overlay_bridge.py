@@ -12,7 +12,7 @@ import json
 import logging
 import os
 import uuid
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from aiohttp import WSMsgType, web
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -33,7 +33,14 @@ OverlayCommandType = Literal[
     "navigate",
     "clear",
     "set_active",
+    "quest_advance",
+    "quest_set_level",
+    "quest_reset",
 ]
+
+# Quest progress events the extension reports (api-contracts.md, section 4). IDs only.
+QuestEventType = Literal["quest_started", "level_completed", "help_requested", "quest_finished"]
+QUEST_EVENT_TYPES: frozenset[str] = frozenset(get_args(QuestEventType))
 
 
 class OverlayCommand(BaseModel):
@@ -51,6 +58,7 @@ class OverlayCommand(BaseModel):
     url: str = Field(default="", max_length=2000)
     active: bool = True
     guide_label: str = Field(default="f* with bureaucracy", max_length=80)
+    level_id: str = Field(default="", max_length=40)
 
 
 class OverlayBridge:
@@ -104,6 +112,14 @@ class OverlayBridge:
                         fut = self._pending_acks.get(request_id)
                         if fut is not None and not fut.done():
                             fut.set_result(data)
+                elif msg_type in QUEST_EVENT_TYPES:
+                    # Not forwarded to the worker yet; logged so the demo shows progress.
+                    logger.info(
+                        "Quest event %s level=%s next=%s",
+                        msg_type,
+                        data.get("level_id"),
+                        data.get("next_level_id"),
+                    )
         finally:
             self._clients.discard(ws)
             logger.info("Chrome extension disconnected (total=%d)", len(self._clients))

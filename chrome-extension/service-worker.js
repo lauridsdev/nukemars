@@ -56,6 +56,113 @@ async function setSessionState(patch) {
   await area.set(patch);
 }
 
+// ---------- Quest trail (roadmap strip with the wizard) ----------
+// State: chrome.storage.session[QUEST_KEY] = { level }, level === levels.length is the finish flag.
+const QUEST_KEY = "nukemarsQuest";
+const QUEST_URL = chrome.runtime.getURL("quest-trail/quest-vignette.json");
+let questPromise = null;
+
+function loadQuest() {
+  if (!questPromise) {
+    questPromise = fetch(QUEST_URL).then((r) => r.json()).catch((err) => {
+      questPromise = null;
+      throw err;
+    });
+  }
+  return questPromise;
+}
+
+async function getQuestLevel() {
+  const data = await chrome.storage.session.get(QUEST_KEY);
+  const level = data[QUEST_KEY] && data[QUEST_KEY].level;
+  return Number.isInteger(level) ? level : 0;
+}
+
+async function setQuestLevel(level, source) {
+  const quest = await loadQuest();
+  const max = quest.levels.length;
+  const next = Math.min(Math.max(level, 0), max);
+  const prev = await getQuestLevel();
+  if (next === prev) return prev;
+  await chrome.storage.session.set({ [QUEST_KEY]: { level: next, source, updated_at: Date.now() } });
+
+  // Report progress to the bridge (contract section 4: IDs only, never field values).
+  if (next > prev) {
+    sendBridgeEvent(
+      next === max
+        ? { type: "quest_finished" }
+        : { type: "level_completed", level_id: quest.levels[next - 1].id, next_level_id: quest.levels[next].id }
+    );
+  }
+  return next;
+}
+
+/** Level the page belongs to: the last level whose path fragment is in the URL. */
+async function levelFromUrl(url) {
+  const quest = await loadQuest();
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return -1;
+  }
+  if (!quest.allowed_hosts.includes(parsed.hostname)) return -1;
+  let found = -1;
+  quest.levels.forEach((level, i) => {
+    if (parsed.pathname.includes(level.page.url_contains)) found = i;
+  });
+  return found;
+}
+
+/** page_reached: reaching a later page moves the wizard forward, never back. */
+async function advanceFromUrl(url) {
+  const reached = await levelFromUrl(url);
+  if (reached > (await getQuestLevel())) {
+    await setQuestLevel(reached, "page_reached");
+  }
+}
+
+async function setTrailVisible(tabId, visible) {
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: "quest_trail", visible });
+  } catch {
+    // Content script not ready or restricted page.
+  }
+}
+
+async function handleQuestCommand(command) {
+  if (command.type === "quest_reset") return setQuestLevel(0, "reset");
+  if (command.type === "quest_advance") return setQuestLevel((await getQuestLevel()) + 1, command.source || "advance");
+  if (command.type === "quest_set_level") {
+    const quest = await loadQuest();
+    const index = command.level_id === "finish"
+      ? quest.levels.length
+      : quest.levels.findIndex((l) => l.id === command.level_id);
+    if (index < 0) return null;
+    return setQuestLevel(index, "bridge");
+  }
+  return null;
+}
+
+function sendBridgeEvent(event) {
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    try {
+      socket.send(JSON.stringify(event));
+    } catch {
+      // Bridge reconnects on its own; the trail still works offline.
+    }
+  }
+}
+
+// Buttons in the trail iframe ("Done", "Start over").
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (!message || typeof message.type !== "string" || !message.type.startsWith("quest_")) return false;
+  handleQuestCommand(message)
+    .then((level) => sendResponse({ ok: true, level }))
+    .catch(() => sendResponse({ ok: false }));
+  return true;
+});
+
 async function updateBadge() {
   const connected = socket !== null && socket.readyState === WebSocket.OPEN;
   const { guideActive, pinnedTabId } = await getSessionState();
@@ -150,6 +257,11 @@ async function sendAck(requestId, payload) {
 
 async function handleBridgeCommand(command) {
   const requestId = command.request_id;
+  if (typeof command.type === "string" && command.type.startsWith("quest_")) {
+    const level = await handleQuestCommand(command);
+    await sendAck(requestId, { found: level !== null, level });
+    return;
+  }
   if (command.type === "set_active") {
     await setSessionState({ [STORAGE_KEYS.GUIDE_ACTIVE]: Boolean(command.active) });
     await updateBadge();
@@ -281,6 +393,17 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   }
 });
 
+// Quest trail on the pinned tab: re-mount after each load, move on when a later page is reached.
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  const { pinnedTabId } = await getSessionState();
+  if (pinnedTabId !== tabId || !isWebUrl(tab.url)) return;
+  if (changeInfo.url) await advanceFromUrl(changeInfo.url);
+  if (changeInfo.status === "complete") {
+    await setTrailVisible(tabId, true);
+    await advanceFromUrl(tab.url);
+  }
+});
+
 // Keep the active border glow visible across page navigations on the guided tab.
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status !== "complete" || !isWebUrl(tab.url) || isPlaygroundUrl(tab.url)) {
@@ -353,8 +476,11 @@ chrome.action.onClicked.addListener(async (tab) => {
     } catch {
       // Ignore if tab cannot receive messages.
     }
+    await setTrailVisible(tab.id, false);
   } else {
     await setSessionState({ [STORAGE_KEYS.PINNED_TAB_ID]: tab.id });
+    await setTrailVisible(tab.id, true);
+    await advanceFromUrl(tab.url);
     await ensureTabGroup(tab, "f* with bureaucracy");
     try {
       await chrome.tabs.sendMessage(tab.id, {

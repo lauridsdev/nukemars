@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quest trail</title>
+  <link rel="stylesheet" href="wizard/wizard-animations.css">
+  <link rel="stylesheet" href="trail.css">
+</head>
+<body class="no-anim">
+  <header class="hud">
+    <p class="hud-level"><span class="sr-only">Level </span><span id="hud-num">1</span><span class="hud-of">/<span id="hud-total">6</span></span></p>
+    <p class="hud-title" id="hud-title">…</p>
+  </header>
+
+  <main class="map" id="map" aria-label="Quest roadmap">
+    <svg class="path" id="path" aria-hidden="true" shape-rendering="crispEdges"></svg>
+    <ol class="nodes" id="nodes"></ol>
+    <div class="fog" id="fog" aria-hidden="true">
+      <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+    </div>
+    <div class="hero" id="hero" aria-hidden="true"></div>
+    <div class="levelup" id="levelup" aria-hidden="true">LEVEL<br>UP!</div>
+  </main>
+
+  <footer class="controls">
+    <button type="button" id="btn-done" class="pixel-btn" title="Done with this level">✓<span class="sr-only"> Done with this level</span></button>
+    <button type="button" id="btn-reset" class="pixel-btn ghost" title="Start over">↺<span class="sr-only"> Start over</span></button>
+  </footer>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+  <script src="trail.js"></script>
+</body>
+</html>

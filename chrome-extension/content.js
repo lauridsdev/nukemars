@@ -992,8 +992,46 @@
     true
   );
 
+  // ---------- Quest trail: thin roadmap strip on the right edge ----------
+  const TRAIL_ID = "nukemars-quest-trail";
+  const TRAIL_WIDTH = 88;
+
+  function setQuestTrail(visible) {
+    let frame = document.getElementById(TRAIL_ID);
+    if (!visible) {
+      if (frame) frame.remove();
+      return { found: true, visible: false };
+    }
+    if (!frame) {
+      frame = document.createElement("iframe");
+      frame.id = TRAIL_ID;
+      frame.src = chrome.runtime.getURL("quest-trail/trail.html");
+      frame.title = "Quest roadmap";
+      frame.setAttribute("allowtransparency", "true");
+      frame.style.cssText = [
+        "position:fixed",
+        "top:0",
+        "right:0",
+        `width:${TRAIL_WIDTH}px`,
+        "height:100vh",
+        "border:0",
+        "margin:0",
+        "padding:0",
+        "z-index:2147483646",
+        "box-shadow:-4px 0 0 rgba(0,0,0,.25)",
+        "color-scheme:normal",
+      ].join(";");
+      (document.body || document.documentElement).appendChild(frame);
+    }
+    return { found: true, visible: true };
+  }
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || typeof message !== "object") {
+      return false;
+    }
+    if (message.type === "quest_trail") {
+      sendResponse(setQuestTrail(Boolean(message.visible)));
       return false;
     }
     if (message.type === "highlight") {

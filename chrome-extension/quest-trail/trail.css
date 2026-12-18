@@ -1,0 +1,243 @@
+/* Quest trail: thin 16-bit roadmap strip. Own look, no government styling. */
+:root {
+  --grass: #2e6b3b;
+  --grass-dark: #24552f;
+  --dirt: #c79a55;
+  --dirt-dark: #8a6232;
+  --ink: #1b1424;
+  --paper: #f5ecd2;
+  --gold: #ffd24a;
+  --gold-dark: #b8860b;
+  --fog: 214 222 235;
+  --step: 0.8s;
+  --pixel: "Press Start 2P", "Silkscreen", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--pixel);
+  color: var(--paper);
+  background-color: var(--grass);
+  /* 16-bit grass: two offset checker layers */
+  background-image:
+    conic-gradient(var(--grass-dark) 25%, transparent 0 50%, var(--grass-dark) 0 75%, transparent 0),
+    conic-gradient(rgba(255, 255, 255, 0.05) 25%, transparent 0 50%, rgba(255, 255, 255, 0.05) 0 75%, transparent 0);
+  background-size: 8px 8px, 24px 24px;
+  background-position: 0 0, 4px 4px;
+  -webkit-font-smoothing: none;
+  border-left: 4px solid var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: relative;
+  z-index: 5;
+  margin: 6px 6px 0;
+  padding: 6px 4px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
+  text-align: center;
+}
+.hud p { margin: 0; }
+.hud-level {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 #000;
+}
+.hud-of { font-size: 9px; color: var(--paper); }
+.hud-title {
+  margin-top: 5px !important;
+  font-size: 8px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+/* ---------- Map ---------- */
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.path .road-edge { fill: none; stroke: var(--dirt-dark); stroke-width: 14; stroke-linejoin: miter; }
+.path .road { fill: none; stroke: var(--dirt); stroke-width: 9; stroke-linejoin: miter; }
+.path .road-dash { fill: none; stroke: #e6c07f; stroke-width: 2; stroke-dasharray: 4 6; }
+
+.nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.node {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+  transition: background-color 0.3s steps(3), transform 0.3s steps(3);
+}
+.node[data-state="done"] {
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--ink), inset -3px -3px 0 var(--gold-dark);
+}
+.node[data-state="current"] {
+  background: #fff;
+  animation: node-pulse 1.2s steps(2) infinite;
+}
+.node[data-state="fog"] {
+  background: rgba(245, 236, 210, 0.35);
+  color: rgba(27, 20, 36, 0.6);
+  box-shadow: 0 0 0 2px rgba(27, 20, 36, 0.55);
+  outline: 2px dashed rgba(245, 236, 210, 0.6);
+  outline-offset: 2px;
+}
+.node.flag { background: transparent; box-shadow: none; }
+.node.flag svg { width: 24px; height: 24px; image-rendering: pixelated; }
+.node.flag[data-state="fog"] svg { opacity: 0.45; }
+
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--gold); }
+  50% { box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px rgba(255, 210, 74, 0.45); }
+}
+
+/* ---------- Fog of war ---------- */
+.fog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: var(--fog-top, 40%);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--fog) / 0) 0,
+    rgb(var(--fog) / 0.45) 48px,
+    rgb(var(--fog) / 0.72) 140px
+  );
+  transition: top 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  width: 64px;
+  height: 20px;
+  background: rgb(var(--fog) / 0.55);
+  /* blocky cloud built from offset rectangles */
+  box-shadow:
+    8px -8px 0 0 rgb(var(--fog) / 0.55),
+    24px -12px 0 0 rgb(var(--fog) / 0.55),
+    -8px 4px 0 0 rgb(var(--fog) / 0.45);
+  animation: drift 14s steps(28) infinite alternate;
+}
+.cloud.c1 { top: 40px; left: -20px; }
+.cloud.c2 { top: 160px; left: 30px; animation-duration: 18s; animation-direction: alternate-reverse; }
+.cloud.c3 { top: 290px; left: -10px; animation-duration: 22s; }
+@keyframes drift { from { transform: translateX(-12px); } to { transform: translateX(28px); } }
+
+/* ---------- Hero (wizard) ---------- */
+.hero {
+  position: absolute;
+  z-index: 3;
+  width: 72px;
+  height: 104px;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transition: left var(--step) linear, top var(--step) linear;
+}
+.hero .wz { zoom: 0.25; }
+.hero.walking .wz { animation: hop calc(var(--step) / 4) steps(2) infinite; }
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-24px); }
+}
+
+/* ---------- Level up ---------- */
+.levelup {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  width: 76px;
+  margin-left: -38px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--gold);
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.levelup.show { animation: levelup 1.6s steps(8) forwards; }
+@keyframes levelup {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  20% { opacity: 1; transform: translateY(0) scale(1.15); }
+  35%, 75% { opacity: 1; transform: translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(1); }
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 8px 6px 10px;
+}
+.pixel-btn {
+  font: inherit;
+  font-size: 13px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--gold);
+  border: 0;
+  box-shadow: 0 0 0 2px var(--ink), inset -3px -3px 0 var(--gold-dark);
+}
+.pixel-btn:active { box-shadow: 0 0 0 2px var(--ink), inset 3px 3px 0 var(--gold-dark); }
+.pixel-btn:focus-visible { outline: 2px dashed var(--paper); outline-offset: 4px; }
+.pixel-btn:disabled { opacity: 0.4; cursor: default; }
+.pixel-btn.ghost { background: var(--paper); box-shadow: 0 0 0 2px var(--ink), inset -3px -3px 0 rgba(0, 0, 0, 0.25); }
+
+.no-anim .hero, .no-anim .fog, .no-anim .node { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero, .fog { transition: none; }
+  .hero.walking .wz, .node[data-state="current"], .cloud, .levelup.show { animation: none; }
+  .levelup.show { opacity: 1; }
+}
