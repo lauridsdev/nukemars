@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "f* with bureaucracy",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Visibly highlights, clicks, scrolls, and fills forms on a government website while the guide talks you through the process.",
   "permissions": ["tabs", "alarms", "storage", "tabGroups"],
   "host_permissions": ["http://*/*", "https://*/*"],
@@ -14,8 +14,14 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
+      "js": ["matcher.js", "wizard_layout.js", "wizard.js", "content.js"],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["wizard/assets/*.png"],
+      "matches": ["http://*/*", "https://*/*"]
     }
   ]
 }

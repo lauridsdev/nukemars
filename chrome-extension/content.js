@@ -11,6 +11,33 @@
   }
   window.__nukemarsOverlayInstalled = true;
 
+  const isLocalFrontend =
+    (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") &&
+    window.location.port === "3001";
+
+  if (isLocalFrontend) {
+    // Let the local frontend know the extension is installed without requiring
+    // a hardcoded extension ID, and forward "Start your journey" to the worker.
+    document.documentElement.dataset.nukemarsExtension = "ready";
+    window.addEventListener("message", (event) => {
+      if (event.source !== window || !event.data || typeof event.data !== "object") {
+        return;
+      }
+      if (event.data.type !== "nukemars:start_quest") {
+        return;
+      }
+      try {
+        chrome.runtime.sendMessage({
+          type: "start_quest",
+          target_url: typeof event.data.target_url === "string" ? event.data.target_url : "",
+        });
+      } catch {
+        // Extension may be reloading; the link still opens the official page.
+      }
+    });
+    return;
+  }
+
   const HOST_ID = "nukemars-overlay-host";
   const EDITABLE_SELECTOR = [
     "input:not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset'])",
@@ -47,8 +74,11 @@
   let rippleEl = null;
   let pointerEl = null;
   let hintEl = null;
+  let wizardCompanion = null;
+  let wizardDockTimerId = null;
 
   let activeTargetEl = null;
+  let activeMatchedText = "";
   let activeAction = "click";
   let rafTrackingId = null;
   let clearTimerId = null;
@@ -345,21 +375,14 @@
     shadowRoot.appendChild(pointerEl);
     shadowRoot.appendChild(hintEl);
 
+    if (globalThis.NukemarsWizard && typeof globalThis.NukemarsWizard.createWizardCompanion === "function") {
+      wizardCompanion = globalThis.NukemarsWizard.createWizardCompanion(shadowRoot);
+    }
+
     (document.documentElement || document.body).appendChild(host);
   }
 
-  function normalizeText(value) {
-    return String(value || "")
-      .toLowerCase()
-      .replace(/ä/g, "ae")
-      .replace(/ö/g, "oe")
-      .replace(/ü/g, "ue")
-      .replace(/ß/g, "ss")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  }
+  const { normalizeText, labelScore } = globalThis.NukemarsMatch;
 
   function isElementVisible(el) {
     if (!el || !(el instanceof Element)) return false;
@@ -406,73 +429,54 @@
   }
 
   function extractElementLabel(el) {
-    const parts = [];
-    const ariaLabel = el.getAttribute("aria-label");
-    if (ariaLabel) parts.push(ariaLabel);
+    const extras = [];
+    const ariaLabel = el.getAttribute("aria-label") || "";
     const labelledBy = getAriaLabelledByText(el);
-    if (labelledBy) parts.push(labelledBy);
-    if (el.getAttribute("title")) parts.push(el.getAttribute("title"));
+    const title = el.getAttribute("title") || "";
     if (
       el instanceof HTMLInputElement ||
       el instanceof HTMLTextAreaElement ||
       el instanceof HTMLSelectElement
     ) {
-      if ("placeholder" in el && el.placeholder) parts.push(el.placeholder);
+      if ("placeholder" in el && el.placeholder) extras.push(el.placeholder);
       if (
         el instanceof HTMLInputElement &&
         (el.type === "submit" || el.type === "button") &&
         el.value
       ) {
-        parts.push(el.value);
+        extras.push(el.value);
       }
       const assoc = getAssociatedLabelText(el);
-      if (assoc) parts.push(assoc);
-      if (el.name) parts.push(el.name.replace(/[_-]+/g, " "));
-      if (el.id) parts.push(el.id.replace(/[_-]+/g, " "));
+      if (assoc) extras.push(assoc);
+      if (el.name) extras.push(el.name.replace(/[_-]+/g, " "));
+      if (el.id) extras.push(el.id.replace(/[_-]+/g, " "));
     }
     const imgWithAlt = el.querySelector && el.querySelector("img[alt]");
     if (imgWithAlt && imgWithAlt.getAttribute("alt")) {
-      parts.push(imgWithAlt.getAttribute("alt"));
+      extras.push(imgWithAlt.getAttribute("alt"));
     }
-    const text = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
-    if (text && text.length <= 160 && !(el instanceof HTMLSelectElement)) {
-      parts.push(text);
-    }
-    const primary = parts.find((p) => p && p.trim().length > 0) || "";
+    const rawText = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+    const visible =
+      rawText && rawText.length <= 160 && !(el instanceof HTMLSelectElement) ? rawText : "";
+    // Visible words are what the model sees on the shared tab. The shop's
+    // title tooltips are long sentences and must not become the match name.
+    const displaySource =
+      visible || ariaLabel || labelledBy || title || extras.find((part) => part.trim()) || "";
+    const accessible = [ariaLabel, labelledBy, title, ...extras]
+      .filter((part) => part && part.trim())
+      .join(" ");
     return {
-      display: primary.slice(0, 80),
-      searchable: parts.join(" "),
+      display: displaySource.slice(0, 80),
+      visible,
+      accessible,
     };
   }
 
-  function scoreMatch(queryNorm, candidateNorm, rect, isInteractive, isEditable, mode) {
-    if (!queryNorm || !candidateNorm) return 0;
-
-    let score = 0;
-    if (candidateNorm === queryNorm) {
-      score = 100;
-    } else if (candidateNorm.startsWith(queryNorm)) {
-      score = 86;
-    } else if (` ${candidateNorm} `.includes(` ${queryNorm} `)) {
-      score = 78;
-    } else if (candidateNorm.includes(queryNorm)) {
-      score = 66;
-    } else if (queryNorm.includes(candidateNorm) && candidateNorm.length >= 3) {
-      score = 54;
-    } else {
-      const qTokens = queryNorm.split(" ").filter((t) => t.length >= 2);
-      const cTokens = new Set(candidateNorm.split(" ").filter((t) => t.length >= 2));
-      if (qTokens.length > 0) {
-        const hits = qTokens.filter((t) => cTokens.has(t)).length;
-        const ratio = hits / qTokens.length;
-        if (ratio >= 0.5) {
-          score = Math.round(42 + ratio * 24);
-        }
-      }
-    }
-
+  function scoreMatch(queryNorm, visible, accessible, rect, isInteractive, isEditable, mode) {
+    let score = labelScore(queryNorm, visible, accessible);
     if (score === 0) return 0;
-    if (isInViewport(rect)) score += 14;
+    // Small on purpose: being on screen must not beat a closer label.
+    if (isInViewport(rect)) score += 8;
     if (mode === "fill") {
       if (isEditable) score += 28;
     } else if (isInteractive && mode !== "look_here") {
@@ -497,8 +501,8 @@
     for (const el of nodes) {
       if (el.id === HOST_ID || !isElementVisible(el)) continue;
       const rect = el.getBoundingClientRect();
-      const { display, searchable } = extractElementLabel(el);
-      if (!searchable) continue;
+      const { display, visible, accessible } = extractElementLabel(el);
+      if (!visible && !accessible) continue;
 
       if (isInViewport(rect) && display && visibleCandidates.length < 12) {
         if (!visibleCandidates.includes(display)) {
@@ -506,15 +510,15 @@
         }
       }
 
-      const candidateNorm = normalizeText(searchable);
       const interactive = el.matches(INTERACTIVE_SELECTOR);
       const editable =
         el.matches(EDITABLE_SELECTOR) ||
         (el instanceof HTMLLabelElement && Boolean(el.control));
-      const score = scoreMatch(queryNorm, candidateNorm, rect, interactive, editable, mode);
-      if (score > bestScore) {
+      const score = scoreMatch(queryNorm, visible, accessible, rect, interactive, editable, mode);
+      const area = rect.width * rect.height;
+      if (score > bestScore || (score === bestScore && best && area < best.area)) {
         bestScore = score;
-        best = { el, display: display || label };
+        best = { el, display: display || label, area };
       }
     }
 
@@ -533,7 +537,7 @@
     return { found: false, el: null, matchedText: "", candidates: visibleCandidates.slice(0, 6) };
   }
 
-  function positionOverlayForTarget(el, action, hintText) {
+  function positionOverlayForTarget(el, action, hintText, options = {}) {
     if (!el || !ringEl || !pointerEl || !rippleEl || !hintEl) return null;
 
     const rect = el.getBoundingClientRect();
@@ -568,7 +572,23 @@
     const hintX = Math.max(10, Math.min(window.innerWidth - 260, left));
     hintEl.style.transform = `translate3d(${hintX}px, ${hintY}px, 0)`;
 
+    if (wizardCompanion && options.updateWizard !== false) {
+      wizardCompanion.moveToTarget(rect, {
+        action,
+        eventKind: options.eventKind || "highlight",
+        mode: options.wizardMode,
+        immediate: Boolean(options.immediateWizard),
+      });
+    }
+
     return { centerX, centerY };
+  }
+
+  function cancelWizardDockTimer() {
+    if (wizardDockTimerId !== null) {
+      clearTimeout(wizardDockTimerId);
+      wizardDockTimerId = null;
+    }
   }
 
   function stopTracking() {
@@ -582,9 +602,10 @@
     }
   }
 
-  function clearHighlight(immediate = true) {
+  function clearHighlight(immediate = true, options = {}) {
     stopTracking();
     activeTargetEl = null;
+    activeMatchedText = "";
     if (!ringEl || !pointerEl || !rippleEl || !hintEl) return;
 
     if (immediate) {
@@ -592,6 +613,11 @@
       rippleEl.classList.remove("is-clicking", "is-burst");
       pointerEl.classList.remove("is-visible", "is-clicking", "is-pressing");
       hintEl.classList.remove("is-visible");
+    }
+
+    if (wizardCompanion && !options.keepWizardPosition) {
+      cancelWizardDockTimer();
+      wizardCompanion.returnToDock();
     }
   }
 
@@ -613,7 +639,7 @@
       if (!activeTargetEl || activeTargetEl !== el || !document.contains(el)) {
         return;
       }
-      positionOverlayForTarget(el, action, hint);
+      positionOverlayForTarget(el, action, hint, { immediateWizard: true });
       rafTrackingId = requestAnimationFrame(track);
     };
     rafTrackingId = requestAnimationFrame(track);
@@ -625,6 +651,9 @@
     const result = findTargetElement(label, action);
 
     if (!result.found || !result.el) {
+      // A failed search must not leave the previous ring up. The model reads
+      // that ring as the new target and then describes the wrong control.
+      clearHighlight(true);
       return {
         found: false,
         matched_text: "",
@@ -633,8 +662,10 @@
     }
 
     actionSequenceId += 1;
+    cancelWizardDockTimer();
     stopTracking();
     activeTargetEl = result.el;
+    activeMatchedText = result.matchedText || label;
     activeAction = action;
 
     const rect = result.el.getBoundingClientRect();
@@ -651,7 +682,11 @@
       ringEl.classList.add("is-look");
     }
 
-    positionOverlayForTarget(result.el, action, hint);
+    positionOverlayForTarget(result.el, action, hint, {
+      eventKind: "highlight",
+      wizardMode: action === "click" ? "wave" : "idle",
+      immediateWizard: false,
+    });
     ringEl.classList.add("is-visible");
     hintEl.classList.add("is-visible");
 
@@ -751,11 +786,13 @@
     const { label = "", hint = "" } = command;
     const result = findTargetElement(label, "click");
     if (!result.found || !result.el) {
+      clearHighlight(true);
       sendResponse({ found: false, matched_text: "", candidates: result.candidates });
       return;
     }
 
     const seq = ++actionSequenceId;
+    cancelWizardDockTimer();
     stopTracking();
     activeTargetEl = result.el;
     activeAction = "click";
@@ -773,7 +810,11 @@
     const displayHint = hint || `Clicking "${result.matchedText.slice(0, 32)}"`;
     primePointerGlide();
     ringEl.classList.remove("is-type", "is-look", "is-confirmed");
-    positionOverlayForTarget(result.el, "click", displayHint);
+    positionOverlayForTarget(result.el, "click", displayHint, {
+      eventKind: "acting_click",
+      wizardMode: "wave",
+      immediateWizard: false,
+    });
     ringEl.classList.add("is-visible");
     hintEl.classList.add("is-visible");
     pointerEl.classList.remove("is-clicking", "is-pressing");
@@ -788,10 +829,13 @@
     }
 
     // Visible click press + ripple burst + green confirmation flash.
-    positionOverlayForTarget(result.el, "click", displayHint);
+    positionOverlayForTarget(result.el, "click", displayHint, { immediateWizard: true });
     pointerEl.classList.add("is-pressing");
     triggerRippleBurst();
     ringEl.classList.add("is-confirmed");
+    if (wizardCompanion) {
+      wizardCompanion.celebrate();
+    }
     await sleep(140);
     pointerEl.classList.remove("is-pressing");
 
@@ -808,7 +852,12 @@
       }
       clearTimerId = setTimeout(() => {
         if (seq === actionSequenceId) {
-          clearHighlight(true);
+          clearHighlight(true, { keepWizardPosition: true });
+          wizardDockTimerId = setTimeout(() => {
+            if (seq === actionSequenceId && wizardCompanion) {
+              wizardCompanion.returnToDock();
+            }
+          }, 950);
         }
       }, 420);
     }, 20);
@@ -819,12 +868,14 @@
     const { label = "", value = "", submit = false, hint = "" } = command;
     const result = findTargetElement(label, "fill");
     if (!result.found || !result.el) {
+      clearHighlight(true);
       sendResponse({ found: false, matched_text: "", candidates: result.candidates });
       return;
     }
 
     const el = result.el;
     const seq = ++actionSequenceId;
+    cancelWizardDockTimer();
     stopTracking();
     activeTargetEl = el;
     activeAction = "type_here";
@@ -843,7 +894,11 @@
     primePointerGlide();
     ringEl.classList.remove("is-look", "is-confirmed");
     ringEl.classList.add("is-type");
-    positionOverlayForTarget(el, "type_here", displayHint);
+    positionOverlayForTarget(el, "type_here", displayHint, {
+      eventKind: "acting_fill",
+      wizardMode: "wave",
+      immediateWizard: false,
+    });
     ringEl.classList.add("is-visible");
     hintEl.classList.add("is-visible");
     pointerEl.classList.remove("is-clicking", "is-pressing");
@@ -857,7 +912,7 @@
       return;
     }
 
-    positionOverlayForTarget(el, "type_here", displayHint);
+    positionOverlayForTarget(el, "type_here", displayHint, { immediateWizard: true });
     pointerEl.classList.add("is-pressing");
     triggerRippleBurst();
     await sleep(110);
@@ -923,6 +978,9 @@
     }
 
     ringEl.classList.add("is-confirmed");
+    if (wizardCompanion) {
+      wizardCompanion.celebrate();
+    }
 
     // Ack before optional form submit so navigation does not drop the response.
     sendResponse({ found: true, matched_text: result.matchedText, filled: true });
@@ -941,7 +999,12 @@
 
     clearTimerId = setTimeout(() => {
       if (seq === actionSequenceId) {
-        clearHighlight(true);
+        clearHighlight(true, { keepWizardPosition: true });
+        wizardDockTimerId = setTimeout(() => {
+          if (seq === actionSequenceId && wizardCompanion) {
+            wizardCompanion.returnToDock();
+          }
+        }, 900);
       }
     }, 520);
   }
@@ -959,6 +1022,12 @@
     } else {
       window.scrollBy({ top: delta, behavior: "smooth" });
     }
+    if (wizardCompanion) {
+      if (!wizardCompanion.isVisible()) {
+        wizardCompanion.summon();
+      }
+      wizardCompanion.onScroll(direction);
+    }
     return { found: true, direction };
   }
 
@@ -967,30 +1036,92 @@
     if (guideLabel && statusTextEl) {
       statusTextEl.textContent = guideLabel;
     }
-    borderGlowEl.classList.toggle("is-active", Boolean(active));
-    statusPillEl.classList.toggle("is-active", Boolean(active));
-    if (!active) {
-      clearHighlight(true);
+    const isActive = Boolean(active);
+    borderGlowEl.classList.toggle("is-active", isActive);
+    statusPillEl.classList.toggle("is-active", isActive);
+    if (isActive) {
+      if (wizardCompanion) {
+        wizardCompanion.summon();
+      }
+    } else {
+      clearHighlight(true, { keepWizardPosition: true });
+      if (wizardCompanion) {
+        wizardCompanion.dismiss();
+      }
     }
-    return { found: true, active: Boolean(active) };
+    return { found: true, active: isActive };
   }
 
-  // Auto-dismiss with a brief green confirmation flash when the person manually clicks the highlighted target.
+  function clickedControl(target) {
+    if (!(target instanceof Element)) return null;
+    return target.closest(
+      "a[href], button, [role='button'], input[type='submit'], input[type='button'], summary",
+    );
+  }
+
+  function controlLabel(el) {
+    const text = (el.innerText || el.getAttribute("aria-label") || el.getAttribute("value") || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return text.slice(0, 80);
+  }
+
+  function reportClick(label) {
+    const text = String(label || "").trim().slice(0, 80);
+    if (!text) return;
+    try {
+      chrome.runtime.sendMessage({ type: "user_clicked", label: text });
+    } catch {
+      // The page may navigate away before the worker answers. The URL change still counts.
+    }
+  }
+
+  // Any button or link, not only the exact highlighted node. A link navigates
+  // immediately, so the message has to go out in this same turn.
   document.addEventListener(
     "click",
     (event) => {
-      if (isAgentActing || !activeTargetEl || !ringEl) return;
+      if (isAgentActing) return;
       const target = event.target;
-      if (target instanceof Node && (target === activeTargetEl || activeTargetEl.contains(target))) {
-        stopTracking();
-        ringEl.classList.add("is-confirmed");
-        rippleEl.classList.remove("is-clicking");
-        pointerEl.classList.remove("is-clicking");
-        clearTimerId = setTimeout(() => clearHighlight(true), 320);
+      // Ignore clicks on our own Shadow DOM host (e.g. poking the wizard) so
+      // playful interactions never masquerade as page clicks to LiveKit.
+      if (target instanceof Element && target.id === HOST_ID) return;
+      const control = target instanceof Element ? clickedControl(target) : null;
+      const highlighted =
+        activeTargetEl &&
+        target instanceof Node &&
+        (target === activeTargetEl || activeTargetEl.contains(target));
+      const label = (control && controlLabel(control)) || (highlighted ? activeMatchedText : "");
+      if (label) reportClick(label);
+      if (!highlighted || !ringEl) return;
+      const seq = actionSequenceId;
+      stopTracking();
+      cancelWizardDockTimer();
+      ringEl.classList.add("is-confirmed");
+      rippleEl.classList.remove("is-clicking");
+      pointerEl.classList.remove("is-clicking");
+      if (wizardCompanion) {
+        wizardCompanion.celebrate();
       }
+      clearTimerId = setTimeout(() => {
+        if (seq === actionSequenceId) {
+          clearHighlight(true, { keepWizardPosition: true });
+          wizardDockTimerId = setTimeout(() => {
+            if (seq === actionSequenceId && wizardCompanion) {
+              wizardCompanion.returnToDock();
+            }
+          }, 1050);
+        }
+      }, 320);
     },
     true
   );
+
+  window.addEventListener("resize", () => {
+    if (wizardCompanion) {
+      wizardCompanion.onViewportResize(activeTargetEl);
+    }
+  });
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || typeof message !== "object") {
@@ -1023,4 +1154,17 @@
     }
     return false;
   });
+
+  // Restore the active guide glow + wizard right away when a guided tab loads
+  // or reloads while a session is already running.
+  try {
+    chrome.runtime.sendMessage({ type: "get_guide_state" }, (response) => {
+      if (chrome.runtime.lastError) return;
+      if (response && response.active) {
+        setGuideActive(true, response.guide_label);
+      }
+    });
+  } catch {
+    // Ignore if the service worker is currently restarting.
+  }
 })();
