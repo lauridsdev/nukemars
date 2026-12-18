@@ -12,9 +12,10 @@ Ein Befehl startet den LiveKit-Worker und den Playground. Voraussetzung: `uv`, N
 
 ```bash
 ./scripts/demo.sh
+./scripts/demo.sh https://shop.asfinag.at/de/fahrzeugtypauswahl/
 ```
 
-Im Playground muss **Agent name** `nukemars` sein, bevor du auf Connect klickst. Danach den Tab mit dem [ASFINAG-Shop](https://shop.asfinag.at/de/fahrzeugtypauswahl/) teilen und Englisch sprechen. Nie bestellen. Ablauf und Logs: [docs/livekit-agent.md](docs/livekit-agent.md).
+Ohne URL öffnet das Skript den [ASFINAG-Shop](https://shop.asfinag.at/) in einem eigenen Chrome-Fenster und gibt diesen Tab automatisch an den Playground weiter. Der Agent bekommt die Vignetten-Quest. Englisch sprechen. Nie bestellen. Ablauf und Logs: [docs/livekit-agent.md](docs/livekit-agent.md).
 
 ## Aufbau
 

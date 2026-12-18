@@ -3,12 +3,41 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from typing import Any
 
+from aiohttp import web
 from livekit.plugins.mazed._tools import tool_schemas
 
 from nukemars_agent.overlay_bridge import OverlayCommand
 from nukemars_agent.overlay_tools import OverlayClient, build_overlay_tools
+
+
+@asynccontextmanager
+async def _command_sink() -> AsyncGenerator[tuple[str, list[dict[str, Any]]], None]:
+    seen: list[dict[str, Any]] = []
+
+    async def _record(request: web.Request) -> web.Response:
+        body = await request.json()
+        seen.append(body)
+        return web.json_response(
+            {"delivered": True, "ack": {"found": True, "matched_text": body.get("label", "")}}
+        )
+
+    app = web.Application()
+    app.router.add_post("/command", _record)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    sockets = getattr(site._server, "sockets", ())
+    assert sockets
+    port = sockets[0].getsockname()[1]
+    try:
+        yield f"http://127.0.0.1:{port}", seen
+    finally:
+        await runner.cleanup()
 
 
 class _StubOverlayClient(OverlayClient):
@@ -76,6 +105,16 @@ def test_click_element_and_fill_field_send_expected_commands() -> None:
     )
 
 
+def test_click_element_refuses_binding_order_buttons() -> None:
+    stub = _StubOverlayClient({"delivered": True, "ack": {"found": True}})
+    tools = _tools_by_name(stub)
+
+    result = asyncio.run(tools["click_element"](label="Zahlungspflichtig bestellen"))
+
+    assert "Refused" in result
+    assert stub.commands == []
+
+
 def test_navigate_to_rejects_non_http_schemes_and_scroll_works() -> None:
     stub = _StubOverlayClient({"delivered": True, "ack": {"found": True}})
     tools = _tools_by_name(stub)
@@ -106,6 +145,35 @@ def test_highlight_element_reports_candidates_when_not_found() -> None:
     result = asyncio.run(tools["highlight_element"](label="Unknown Button"))
     assert "Could not find" in result
     assert "Reisepass" in result
+
+
+def test_clear_right_after_a_highlight_leaves_the_pointer_up() -> None:
+    async def _run() -> None:
+        async with _command_sink() as (base_url, seen):
+            client = OverlayClient(base_url=base_url, timeout_seconds=1.0)
+            tools = _tools_by_name(client)
+
+            highlighted = await tools["highlight_element"](label="Jetzt kaufen")
+            cleared = await tools["clear_highlights"]()
+
+            assert "Highlighted" in highlighted
+            assert "pointer stays" in cleared
+            assert [item["type"] for item in seen] == ["highlight"]
+
+    asyncio.run(_run())
+
+
+def test_clear_without_a_recent_highlight_is_sent() -> None:
+    async def _run() -> None:
+        async with _command_sink() as (base_url, seen):
+            client = OverlayClient(base_url=base_url, timeout_seconds=1.0)
+
+            result = await client.send_command(OverlayCommand(type="clear"))
+
+            assert result["delivered"] is True
+            assert [item["type"] for item in seen] == ["clear"]
+
+    asyncio.run(_run())
 
 
 def test_overlay_tools_degrade_gracefully_when_bridge_unreachable() -> None:

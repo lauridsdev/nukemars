@@ -12,10 +12,13 @@ import json
 import logging
 import os
 import uuid
+from dataclasses import dataclass
 from typing import Any, Literal
 
 from aiohttp import WSMsgType, web
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from nukemars_agent.guide import resolve_agent_name
 
 logger = logging.getLogger("nukemars.overlay_bridge")
 
@@ -36,6 +39,40 @@ OverlayCommandType = Literal[
 ]
 
 
+class UserPageEvent(BaseModel):
+    """A click or navigation on the shared tab. No field values, no query string."""
+
+    model_config = ConfigDict(frozen=True)
+
+    type: Literal["user_event"] = "user_event"
+    kind: Literal["clicked", "page"]
+    label: str = Field(default="", max_length=80)
+    path: str = Field(default="", max_length=200)
+
+
+def parse_user_event(data: dict[str, Any]) -> UserPageEvent | None:
+    """Accept a progress event, or drop it when it could carry page data."""
+    if data.get("type") != "user_event":
+        return None
+    try:
+        event = UserPageEvent.model_validate(data)
+    except ValidationError:
+        return None
+    path_is_unsafe = (
+        not event.path.startswith("/")
+        or "?" in event.path
+        or "#" in event.path
+        or " " in event.path
+    )
+    if event.path and path_is_unsafe:
+        return None
+    if event.kind == "clicked" and not event.label.strip():
+        return None
+    if event.kind == "page" and not event.path:
+        return None
+    return event
+
+
 class OverlayCommand(BaseModel):
     """Validated command sent from the LiveKit agent to the Chrome extension."""
 
@@ -53,13 +90,23 @@ class OverlayCommand(BaseModel):
     guide_label: str = Field(default="f* with bureaucracy", max_length=80)
 
 
+@dataclass
+class _PendingAck:
+    """Tracks acks across all connected extension profiles for one command."""
+
+    future: asyncio.Future[dict[str, Any]]
+    remaining: int
+    last_miss: dict[str, Any] | None = None
+
+
 class OverlayBridge:
     """Routes overlay commands from HTTP POSTs to connected Chrome extension sockets."""
 
     def __init__(self, *, ack_timeout: float = DEFAULT_ACK_TIMEOUT_SECONDS) -> None:
         self._ack_timeout = ack_timeout
         self._clients: set[web.WebSocketResponse] = set()
-        self._pending_acks: dict[str, asyncio.Future[dict[str, Any]]] = {}
+        self._event_subscribers: set[web.WebSocketResponse] = set()
+        self._pending_acks: dict[str, _PendingAck] = {}
 
     @property
     def connected_count(self) -> int:
@@ -68,9 +115,14 @@ class OverlayBridge:
     def create_app(self) -> web.Application:
         app = web.Application()
         app.router.add_get("/health", self._handle_health)
+        app.router.add_get("/config", self._handle_config)
         app.router.add_get("/ws", self._handle_ws)
+        app.router.add_get("/events", self._handle_events)
         app.router.add_post("/command", self._handle_command)
         return app
+
+    async def _handle_config(self, _request: web.Request) -> web.Response:
+        return web.json_response({"agent_name": resolve_agent_name()})
 
     async def _handle_health(self, _request: web.Request) -> web.Response:
         return web.json_response(
@@ -101,13 +153,60 @@ class OverlayBridge:
                 elif msg_type == "ack":
                     request_id = data.get("request_id")
                     if isinstance(request_id, str):
-                        fut = self._pending_acks.get(request_id)
-                        if fut is not None and not fut.done():
-                            fut.set_result(data)
+                        self._record_ack(request_id, data)
+                elif msg_type == "user_event":
+                    await self._publish_user_event(data)
         finally:
             self._clients.discard(ws)
             logger.info("Chrome extension disconnected (total=%d)", len(self._clients))
         return ws
+
+    async def _handle_events(self, request: web.Request) -> web.WebSocketResponse:
+        """Push click and navigation events to the LiveKit worker."""
+        ws = web.WebSocketResponse(heartbeat=20.0)
+        await ws.prepare(request)
+        self._event_subscribers.add(ws)
+        try:
+            async for msg in ws:
+                if msg.type in (WSMsgType.CLOSE, WSMsgType.CLOSED, WSMsgType.ERROR):
+                    break
+        finally:
+            self._event_subscribers.discard(ws)
+        return ws
+
+    async def _publish_user_event(self, data: dict[str, Any]) -> None:
+        event = parse_user_event(data)
+        if event is None:
+            logger.info("Dropped user event that was empty or not a page path")
+            return
+        logger.info("User event %s", event.kind)
+        payload = event.model_dump()
+        dead: list[web.WebSocketResponse] = []
+        for subscriber in list(self._event_subscribers):
+            if subscriber.closed:
+                dead.append(subscriber)
+                continue
+            try:
+                await subscriber.send_json(payload)
+            except (ConnectionResetError, RuntimeError):
+                dead.append(subscriber)
+        for subscriber in dead:
+            self._event_subscribers.discard(subscriber)
+
+    def _record_ack(self, request_id: str, data: dict[str, Any]) -> None:
+        pending = self._pending_acks.get(request_id)
+        if pending is None or pending.future.done():
+            return
+        # When both a personal Chrome and the demo Chrome are connected,
+        # let a match win immediately instead of letting the other browser's
+        # miss short-circuit the command.
+        if data.get("found") is True:
+            pending.future.set_result(data)
+            return
+        pending.last_miss = data
+        pending.remaining -= 1
+        if pending.remaining <= 0:
+            pending.future.set_result(data)
 
     async def _handle_command(self, request: web.Request) -> web.Response:
         try:
@@ -123,7 +222,12 @@ class OverlayBridge:
                 status=400,
             )
 
-        if not self._clients:
+        targets = [client for client in list(self._clients) if not client.closed]
+        for client in list(self._clients):
+            if client.closed:
+                self._clients.discard(client)
+
+        if not targets:
             return web.json_response(
                 {"delivered": False, "reason": "no_extension_connected"}
             )
@@ -132,19 +236,18 @@ class OverlayBridge:
         payload = {"request_id": request_id, **command.model_dump()}
         loop = asyncio.get_running_loop()
         ack_future: asyncio.Future[dict[str, Any]] = loop.create_future()
-        self._pending_acks[request_id] = ack_future
+        pending = _PendingAck(future=ack_future, remaining=len(targets))
+        self._pending_acks[request_id] = pending
 
         dead_clients: list[web.WebSocketResponse] = []
         sent_count = 0
-        for client in list(self._clients):
-            if client.closed:
-                dead_clients.append(client)
-                continue
+        for client in targets:
             try:
                 await client.send_json(payload)
                 sent_count += 1
             except (ConnectionResetError, RuntimeError):
                 dead_clients.append(client)
+                pending.remaining -= 1
 
         for client in dead_clients:
             self._clients.discard(client)
@@ -155,11 +258,14 @@ class OverlayBridge:
                 {"delivered": False, "reason": "no_extension_connected"}
             )
 
+        if pending.remaining <= 0 and not ack_future.done() and pending.last_miss is not None:
+            ack_future.set_result(pending.last_miss)
+
         try:
             ack = await asyncio.wait_for(ack_future, timeout=self._ack_timeout)
             return web.json_response({"delivered": True, "ack": ack})
         except TimeoutError:
-            return web.json_response({"delivered": True, "ack": None})
+            return web.json_response({"delivered": True, "ack": pending.last_miss})
         finally:
             self._pending_acks.pop(request_id, None)
 

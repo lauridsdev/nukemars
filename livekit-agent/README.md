@@ -19,7 +19,7 @@ Percept-1 does not use a Mazed agent id, workspace id, or replication setting. T
 
 ## Run
 
-The whole demo, worker plus playground, is one command from the repo root: `./scripts/demo.sh`. The playground must dispatch the agent name `nukemars` when it connects. Steps are in [docs/livekit-agent.md](../docs/livekit-agent.md).
+The whole demo, worker plus playground plus the page to share, is one command from the repo root: `./scripts/demo.sh`. An optional URL is opened in the browser and passed to the worker as `NUKEMARS_TARGET_URL`. Without one, the page is `https://shop.asfinag.at/` and the spoken quest is the digital vignette. The playground must dispatch the agent name `nukemars` when it connects. Steps are in [docs/livekit-agent.md](../docs/livekit-agent.md).
 
 Worker only:
 

@@ -18,7 +18,7 @@ Details: [`docs/vision.md`](docs/vision.md), [`docs/gamification.md`](docs/gamif
 | `mazed-integration/` | Quests: `flows/<use_case>.md` (lesbar), `quests/<use_case>.json` (für Extension + Worker) |
 | `docs/` | Vision, Architektur, Verträge, Flows, offene Fragen, Decisions |
 
-Der LiveKit-Worker ist der erste Code (Prompt noch alter Reisepass-Guide, wird auf die Vignetten-Quest umgestellt). Frontend-, Extension- und Retrieval-Stack bleiben offen, bis eine Decision in `docs/decisions/` steht.
+Der LiveKit-Worker ist der erste Code. Der laufende Prompt ist die Vignetten-Quest; ohne URL fällt `./scripts/demo.sh` auf https://shop.asfinag.at/ zurück. Frontend-, Extension- und Retrieval-Stack bleiben offen, bis eine Decision in `docs/decisions/` steht.
 
 ## Nicht verhandelbar
 

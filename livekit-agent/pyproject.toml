@@ -1,7 +1,7 @@
 [project]
 name = "nukemars-livekit-agent"
 version = "0.1.0"
-description = "LiveKit agent that guides passport appointments with Mazed Percept-1"
+description = "LiveKit agent that guides the digital vignette quest with Mazed Percept-1"
 requires-python = ">=3.12"
 dependencies = [
     "aiohttp>=3.10",

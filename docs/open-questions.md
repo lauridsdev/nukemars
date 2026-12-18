@@ -6,7 +6,7 @@ Bitte Antworten direkt hier eintragen oder als Entscheidung nach `decisions/` ü
 
 - [x] Wie binden wir Mazed ins Frontend ein? Als LiveKit-Teilnehmer. Der Worker in `livekit-agent/` tritt dem Raum bei. Das Frontend joint denselben Raum über `NEXT_PUBLIC_LIVEKIT_URL`. Kein Mazed-Widget.
 - [x] Wie startet die Bildschirmfreigabe? Die Person veröffentlicht eine Screen-Share-Spur (ein Browser-Tab). Percept-1 abonniert sie selbst. Am Worker muss `video_input` nicht eingeschaltet werden.
-- [ ] Können wir beim Start Variablen mitgeben (`use_case`, `target_url`, `language`)? Ja, als Instructions, Keyterms oder Chat-Kontext im Worker. Noch nicht vom Frontend an den Job übergeben.
+- [ ] Können wir beim Start Variablen mitgeben (`use_case`, `target_url`, `language`)? Ja, als Instructions, Keyterms oder Chat-Kontext im Worker. `./scripts/demo.sh` übergibt `target_url` als `NUKEMARS_TARGET_URL`; ohne URL bleibt der ASFINAG-Shop und die Vignetten-Quest. Vom Frontend an den Job ist das noch nicht übergeben.
 - [ ] Können wir den Retrieval-Agent aufrufen? Ja, als `@function_tool` im Worker. Der Aufruf läuft in unserem Prozess, Mazed ruft unsere URL nicht auf. Der Tool-Code fehlt noch.
 - [x] Welche Sprachen? In der Percept-1-Beta nur Englisch, auch wenn die Instructions etwas anderes verlangen.
 - [x] Welches Modell? Percept-1. Kein wählbares externes LLM. Stimmen in der Beta: `sophie` und `derek`.

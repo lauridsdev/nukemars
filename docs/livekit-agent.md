@@ -24,13 +24,22 @@ git pull
 ./scripts/demo.sh
 ```
 
-Das startet drei Prozesse:
+Optional eine Seite, die der Agent sehen soll. Ohne Argument öffnet das Skript https://shop.asfinag.at/ und der Worker bekommt die Quest Digitale Vignette.
+
+```bash
+./scripts/demo.sh https://shop.asfinag.at/de/fahrzeugtypauswahl/
+./scripts/demo.sh --url https://shop.asfinag.at/de/fahrzeugtypauswahl/
+```
+
+Die Adresse landet in `NUKEMARS_TARGET_URL` und wird beim Start des Workers in die Instructions geschrieben. Ein Worker, der schon läuft, behält die URL von seinem eigenen Start. Ohne gültige http(s)-Adresse fällt der Worker auf https://shop.asfinag.at/ und dieselbe Vignetten-Quest zurück.
+
+Das öffnet Shop und Playground in einem eigenen Chrome-Fenster. Eine normale Webseite darf sich nicht selbst freigeben. Der Playground startet die Tab-Freigabe beim Verbinden. Chrome nimmt sie in diesem Demo-Prozess ohne extra Klick an und wählt mit `--auto-select-tab-capture-source-by-title` den Shop-Tab. Ohne diese Freigabe hört der Agent nur das Mikrofon. Das Fenster nutzt das Profil `.demo/chrome-profile`, damit das schon offene private Chrome unangetastet bleibt. Dazu kommen drei Prozesse:
 
 1. Die lokale Overlay-Bridge `uv run python -m nukemars_agent.overlay_bridge` auf `http://127.0.0.1:8765` (für die Chrome-Extension).
 2. Den Worker `uv run agent.py dev` in `livekit-agent/`.
 3. Den [Agents Playground](https://github.com/livekit/agents-playground) auf [http://127.0.0.1:3000](http://127.0.0.1:3000), mit dem Agent-Namen `nukemars`.
 
-Für visuelle Klick- und Highlight-Animationen auf dem geteilten Behörden-Tab zusätzlich einmalig den Ordner [`chrome-extension/`](../chrome-extension/README.md) über `chrome://extensions` (Entwicklermodus → „Entpackte Erweiterung laden“) in Chrome laden. Ohne Extension funktioniert die Sprachbegleitung unverändert weiter.
+Das Demo-Chrome lädt [`chrome-extension/`](../chrome-extension/README.md) beim Start. Ignoriert diese Chrome-Version das, den Ordner einmalig über `chrome://extensions` (Entwicklermodus → „Entpackte Erweiterung laden“) in das Demo-Profil laden. Ohne Extension funktioniert die Sprachbegleitung unverändert weiter.
 
 Der Checkout und die Logs liegen in `.demo/` und werden nicht committet. Beenden mit Ctrl-C. Ein Worker für das ganze Team reicht. Ein zweiter `agent.py dev` nimmt dieselben Jobs entgegen.
 
@@ -43,12 +52,12 @@ Im Worker-Log müssen zuerst diese Zeilen stehen:
 
 ## Daran reden
 
-1. Playground öffnet sich automatisch mit `agent=nukemars&autoconnect=1` und verbindet sich selbstständig, sobald der Agent-Name gesetzt ist. Falls Chrome beim ersten Mal fragt, Mikrofon erlauben (und ggf. Audio-Autoplay mit einem Klick freigeben).
-2. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm. Für die Demo: https://shop.asfinag.at/de/fahrzeugtypauswahl/ (nie bestellen).
+1. Playground öffnet sich im Demo-Chrome mit `agent=nukemars&autoconnect=1` und verbindet sich selbstständig, sobald der Agent-Name gesetzt ist. Beim ersten Mal Mikrofon erlauben. Bildschirmaufnahme für Google Chrome muss in den Systemeinstellungen an sein.
+2. Der Shop-Tab wird in diesem Fenster automatisch geteilt. Ohne eigene URL ist das https://shop.asfinag.at/ (nie bestellen). Erscheint der Auswahldialog trotzdem, nur diesen Tab wählen, nicht den ganzen Bildschirm. Klickt die Person das markierte Element, spricht der Agent von selbst weiter.
 3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
 4. Optional: Ein Klick auf das Extension-Icon auf der Behördenseite pinnt den Tab und öffnet bzw. fokussiert den Playground automatisch.
 
-Der Agent führt noch auf Englisch durch den alten Reisepass-Ablauf. Er wird auf die Vignetten-Quest umgestellt (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
+Der Agent führt auf Englisch durch die Vignetten-Quest (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, tippt nichts, erfindet keine Gebühren und fragt Kennzeichen, E-Mail und Zahlungsdaten nicht ab. Preise und die 18-Tage-Regel nennt er mit dem Stand aus der Quest. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
 
 ## Checks
 

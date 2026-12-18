@@ -136,3 +136,94 @@ def test_command_succeeds_even_when_ack_times_out() -> None:
                     assert msg["type"] == "clear"
 
     asyncio.run(_run())
+
+
+def test_user_click_is_forwarded_without_the_query_string() -> None:
+    async def _run() -> None:
+        async with _running_bridge() as base_url:
+            extension_url = base_url.replace("http://", "ws://") + "/ws"
+            events_url = base_url.replace("http://", "ws://") + "/events"
+            async with aiohttp.ClientSession() as session:
+                async with session.ws_connect(events_url) as events:
+                    async with session.ws_connect(extension_url) as extension:
+                        await extension.send_json(
+                            {
+                                "type": "user_event",
+                                "kind": "clicked",
+                                "label": "Jetzt kaufen",
+                                "path": "/de/maut-produkte/",
+                            }
+                        )
+                        event = await events.receive_json()
+                        assert event == {
+                            "type": "user_event",
+                            "kind": "clicked",
+                            "label": "Jetzt kaufen",
+                            "path": "/de/maut-produkte/",
+                        }
+
+                        await extension.send_json(
+                            {
+                                "type": "user_event",
+                                "kind": "page",
+                                "label": "",
+                                "path": "/de/produktkauf/?plate=W-TEST1",
+                            }
+                        )
+                        try:
+                            leaked = await asyncio.wait_for(events.receive_json(), timeout=0.2)
+                        except TimeoutError:
+                            leaked = None
+                        assert leaked is None
+
+    asyncio.run(_run())
+
+
+def test_positive_ack_wins_over_negative_ack_from_second_browser() -> None:
+    async def _run() -> None:
+        async with _running_bridge(ack_timeout=1.0) as base_url:
+            ws_url = base_url.replace("http://", "ws://") + "/ws"
+            async with aiohttp.ClientSession() as session:
+                async with (
+                    session.ws_connect(ws_url) as other_browser,
+                    session.ws_connect(ws_url) as demo_browser,
+                ):
+                    async def _respond_miss() -> None:
+                        msg = await other_browser.receive_json()
+                        await other_browser.send_json(
+                            {
+                                "type": "ack",
+                                "request_id": msg["request_id"],
+                                "found": False,
+                                "reason": "no_target_tab",
+                            }
+                        )
+
+                    async def _respond_hit() -> None:
+                        msg = await demo_browser.receive_json()
+                        await asyncio.sleep(0.02)
+                        await demo_browser.send_json(
+                            {
+                                "type": "ack",
+                                "request_id": msg["request_id"],
+                                "found": True,
+                                "matched_text": "Digitale Vignette",
+                            }
+                        )
+
+                    miss_task = asyncio.create_task(_respond_miss())
+                    hit_task = asyncio.create_task(_respond_hit())
+
+                    async with session.post(
+                        f"{base_url}/command",
+                        json={"type": "highlight", "label": "Digitale Vignette"},
+                    ) as resp:
+                        assert resp.status == 200
+                        body = await resp.json()
+
+                    await asyncio.gather(miss_task, hit_task)
+                    assert body["delivered"] is True
+                    assert body["ack"]["found"] is True
+                    assert body["ack"]["matched_text"] == "Digitale Vignette"
+
+    asyncio.run(_run())
