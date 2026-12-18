@@ -30,6 +30,7 @@ Die Seite läuft auf [http://localhost:3000](http://localhost:3000). Der Agents-
 - Einfache Sprache, große Schrift, barrierefrei (Kontrast, Tastatur, Screenreader)
 - Mehrsprachig vorbereiten (mindestens Deutsch und Englisch). Mazed spricht in der Beta nur Englisch.
 - Spielerischer, eigener Look. Klar als unabhängiges Projekt erkennbar: kein Bundesadler, keine Kopie des Designs von oesterreich.gv.at oder ASFINAG.
+- Look: 8-Bit, Rot-Weiß-Rot, Aufbau wie america.gov. Entscheidung: [docs/decisions/003-frontend-look.md](../docs/decisions/003-frontend-look.md). Pixel-Grafiken liegen als Code in `components/pixel/`.
 
 ## Geplante Struktur
 

@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnswerText } from "@/components/AnswerText";
+import { Composer } from "@/components/Composer";
+import { Hero } from "@/components/Landing";
 import { NextStepCard } from "@/components/NextStepCard";
-import { copy, type Language } from "@/lib/copy";
+import { Sprite } from "@/components/pixel/Sprite";
+import { COIN, DOC, PAL, STAR_TILE } from "@/components/pixel/sprites";
+import { SiteHeader } from "@/components/SiteHeader";
+import { copy, type Copy, type Language } from "@/lib/copy";
 import type { AskResponse } from "@/lib/types";
 
 type ChatItem =
@@ -12,23 +17,31 @@ type ChatItem =
 
 export function StartScreen() {
   const [language, setLanguage] = useState<Language>("en");
-  const [listening, setListening] = useState(false);
   const [question, setQuestion] = useState("");
   const [items, setItems] = useState<ChatItem[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const fieldId = useId();
+  const [questStarted, setQuestStarted] = useState(false);
   const threadEnd = useRef<HTMLDivElement>(null);
   const text = copy[language];
-  const hasMessages = items.length > 0 || pending;
+  const chatting = items.length > 0 || pending;
+
+  const answered = items.some((item) => item.role === "assistant");
+  const unlocked = items.some(
+    (item) => item.role === "assistant" && item.response.next_step?.quest_available,
+  );
+  const stage = questStarted ? 4 : unlocked ? 3 : answered ? 2 : 1;
+  const ticket = items.filter((item) => item.role === "user").length;
 
   useEffect(() => {
     document.documentElement.lang = text.htmlLang;
   }, [text.htmlLang]);
 
   useEffect(() => {
-    threadEnd.current?.scrollIntoView({ block: "end" });
-  }, [items, pending, error]);
+    if (chatting) {
+      threadEnd.current?.scrollIntoView({ block: "end" });
+    }
+  }, [chatting, items, pending, error]);
 
   async function submit(nextQuestion: string) {
     const trimmed = nextQuestion.trim();
@@ -71,244 +84,168 @@ export function StartScreen() {
     }
   }
 
-  return (
-    <div className="shell">
-      <header className="topbar">
-        <div>
-          <p className="brand">{text.name}</p>
-          <p className="independent">{text.independent}</p>
-        </div>
-        <div className="language" role="group" aria-label="Language">
-          {(["de", "en"] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              className="language-button"
-              aria-pressed={language === code}
-              onClick={() => {
-                setLanguage(code);
-                setError("");
-              }}
-            >
-              {code.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </header>
+  function reset() {
+    setItems([]);
+    setQuestion("");
+    setError("");
+    setQuestStarted(false);
+    window.sessionStorage.removeItem(CONVERSATION_KEY);
+    window.scrollTo({ top: 0 });
+  }
 
-      <div className="thread" aria-live="polite">
-        {hasMessages ? null : (
-          <div className="empty">
-            <h1 className="enter" style={{ animationDelay: "0ms" }}>
-              {text.title}
-            </h1>
-            <p className="lead enter" style={{ animationDelay: "100ms" }}>
-              {text.lead}
-            </p>
-            <div className="suggestions enter" style={{ animationDelay: "200ms" }}>
-              <p id="examples-label">{text.examplesLabel}</p>
-              <ul className="suggestion-list">
-                {text.examples.map((example) => (
-                  <li key={example}>
-                    <button type="button" className="suggestion" onClick={() => void submit(example)}>
-                      {example}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
+  const errorMessage = error ? (
+    <p className="form-error" role="alert">
+      {error}
+    </p>
+  ) : null;
 
-        {items.map((item) =>
-          item.role === "user" ? (
-            <div className="row row-user" key={item.id}>
-              <p className="bubble bubble-user">{item.text}</p>
-            </div>
-          ) : (
-            <div className="row row-assistant" key={item.id}>
-              <article className="bubble bubble-assistant">
-                <AnswerText text={item.response.answer} />
-                {item.response.sources.length > 0 ? (
-                  <section className="sources" aria-label={text.sources}>
-                    <h2>{text.sources}</h2>
-                    <ul>
-                      {item.response.sources.map((source) => (
-                        <li key={source.url}>
-                          <a href={source.url} target="_blank" rel="noopener noreferrer">
-                            {source.title || text.openSource}
-                          </a>
-                          {source.retrieved_at ? (
-                            <span>
-                              {text.asOf} {source.retrieved_at}
-                            </span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
-                {item.response.next_step ? (
-                  <NextStepCard
-                    step={item.response.next_step}
-                    useCase={item.response.use_case}
-                    language={language}
-                    chatSummary={item.question}
-                  />
-                ) : null}
-              </article>
-            </div>
-          ),
-        )}
-
-        {pending ? (
-          <div className="row row-assistant">
-            <p className="bubble bubble-assistant pending">
-              <span className="sr-only">{text.submitting}</span>
-              <span className="dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
-            </p>
-          </div>
-        ) : null}
-        <div ref={threadEnd} />
-      </div>
-
-      <form
-        className="dock"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit(question);
+  const composer = (variant: "hero" | "dock") => (
+    <form
+      className={`composer-form composer-form-${variant}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit(question);
+      }}
+    >
+      <Composer
+        variant={variant}
+        text={text}
+        language={language}
+        value={question}
+        pending={pending}
+        onChange={(value) => {
+          setQuestion(value);
+          if (error) {
+            setError("");
+          }
         }}
-      >
-        <div className="composer">
-          <label className="sr-only" htmlFor={fieldId}>
-            {text.label}
-          </label>
-          <textarea
-            id={fieldId}
-            name="question"
-            value={question}
-            rows={1}
-            maxLength={2000}
-            placeholder={text.placeholder}
-            onChange={(event) => setQuestion(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                void submit(question);
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={listening ? text.listening : text.voice}
-            aria-pressed={listening}
-            disabled={pending}
-            onClick={() => listen(language, setQuestion, setListening, () => setError(text.noVoice))}
-          >
-            <MicIcon />
-          </button>
-          <button
-            type="submit"
-            className="send"
-            aria-label={pending ? text.submitting : text.submit}
-            disabled={pending || question.trim().length === 0}
-          >
-            <SendIcon />
-          </button>
-        </div>
-        {error ? (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        ) : (
-          <p className="limit">{text.limit}</p>
-        )}
-      </form>
+        onSubmit={(value) => void submit(value)}
+        onError={setError}
+      />
+    </form>
+  );
+
+  return (
+    <div className={chatting ? "app is-chatting" : "app"}>
+      <div className="rwr" aria-hidden="true" />
+      <SiteHeader
+        text={text}
+        language={language}
+        onLanguage={(code) => {
+          setLanguage(code);
+          setError("");
+        }}
+        stage={chatting ? stage : null}
+        onReset={chatting && !pending ? reset : null}
+      />
+
+      {chatting ? (
+        <>
+          <main id="main" className="thread" aria-live="polite">
+            {items.map((item) =>
+              item.role === "user" ? (
+                <div className="msg msg-user" key={item.id}>
+                  <p className="bubble-user">{item.text}</p>
+                </div>
+              ) : (
+                <div className="msg msg-guide" key={item.id}>
+                  <Sprite rows={STAR_TILE} palette={PAL} className="avatar" scale={4} />
+                  <article className="answer card-px">
+                    <p className="micro answer-tag">{text.guideName}</p>
+                    <AnswerText text={item.response.answer} />
+                    <Sources text={text} response={item.response} />
+                    {item.response.next_step ? (
+                      <NextStepCard
+                        step={item.response.next_step}
+                        useCase={item.response.use_case}
+                        language={language}
+                        chatSummary={item.question}
+                        text={text}
+                        onStart={() => setQuestStarted(true)}
+                      />
+                    ) : null}
+                  </article>
+                </div>
+              ),
+            )}
+
+            {pending ? (
+              <div className="msg msg-guide">
+                <Sprite rows={STAR_TILE} palette={PAL} className="avatar" scale={4} />
+                <div className="answer card-px pending" role="status">
+                  <div className="ticket" aria-hidden="true">
+                    <span className="micro">{text.ticket}</span>
+                    <span className="ticket-num">{String(ticket).padStart(3, "0")}</span>
+                  </div>
+                  <div className="pending-body">
+                    <p className="pending-title">{text.submitting}</p>
+                    <span className="loadbar" aria-hidden="true">
+                      {Array.from({ length: 10 }, (_, index) => (
+                        <span key={index} style={{ animationDelay: `${index * 120}ms` }} />
+                      ))}
+                    </span>
+                    <p className="pending-note" aria-hidden="true">
+                      {text.ticketNote}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+            <div ref={threadEnd} />
+          </main>
+
+          <div className="dock">
+            {composer("dock")}
+            {errorMessage ?? <p className="limit">{text.limit}</p>}
+          </div>
+        </>
+      ) : (
+        <main id="main" className="landing">
+          <Hero text={text} composer={composer("hero")} status={errorMessage} />
+        </main>
+      )}
     </div>
   );
 }
 
-function SendIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="send-icon">
-      <path
-        d="M3.2 8h9.2M8.6 4.2 12.4 8 8.6 11.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="6" y="2.2" width="4" height="7.2" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M4.2 7.4a3.8 3.8 0 0 0 7.6 0M8 11.2V13.6M5.8 13.6h4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-type SpeechResult = {
-  readonly results: ArrayLike<ArrayLike<{ readonly transcript: string }>>;
-};
-
-function listen(
-  language: Language,
-  setQuestion: (value: string) => void,
-  setListening: (value: boolean) => void,
-  onUnavailable: () => void,
-) {
-  const recognitionWindow = window as Window & {
-    SpeechRecognition?: new () => SpeechRecognitionLike;
-    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-  };
-  const Recognition =
-    recognitionWindow.SpeechRecognition ?? recognitionWindow.webkitSpeechRecognition;
-  if (!Recognition) {
-    onUnavailable();
-    return;
+function Sources({ text, response }: { text: Copy; response: AskResponse }) {
+  if (response.sources.length === 0) {
+    return null;
   }
-  const recognition = new Recognition();
-  recognition.lang = language === "de" ? "de-AT" : "en-US";
-  recognition.onresult = (event: SpeechResult) => {
-    setQuestion(event.results[0][0].transcript);
-  };
-  recognition.onend = () => setListening(false);
-  recognition.onerror = () => setListening(false);
-  setListening(true);
-  recognition.start();
+  return (
+    <section className="sources" aria-label={text.sources}>
+      <h2 className="micro sources-title">
+        <Sprite rows={COIN} palette={PAL} className="coin" scale={2} />
+        {text.sources}
+        <span className="sources-count">×{response.sources.length}</span>
+      </h2>
+      <ul>
+        {response.sources.map((source) => (
+          <li key={source.url}>
+            <Sprite rows={DOC} palette={PAL} className="doc" scale={2} />
+            <a href={source.url} target="_blank" rel="noopener noreferrer">
+              {source.title || text.openSource}
+            </a>
+            {source.retrieved_at ? (
+              <span className="asof">
+                {text.asOf} {source.retrieved_at}
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
-type SpeechRecognitionLike = {
-  lang: string;
-  start: () => void;
-  onresult: ((event: SpeechResult) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-};
+const CONVERSATION_KEY = "nukemars-conversation";
 
 function sessionConversationId(): string {
-  const key = "nukemars-conversation";
-  const existing = window.sessionStorage.getItem(key);
+  const existing = window.sessionStorage.getItem(CONVERSATION_KEY);
   if (existing) {
     return existing;
   }
   const created = crypto.randomUUID();
-  window.sessionStorage.setItem(key, created);
+  window.sessionStorage.setItem(CONVERSATION_KEY, created);
   return created;
 }
