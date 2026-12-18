@@ -14,6 +14,17 @@ npm install
 npm run dev
 ```
 
+## Demo-Modus (Standard)
+
+Ohne weitere Einstellung antwortet `/api/ask` immer mit derselben festen Vignetten-Antwort (`lib/demo.ts`), kein LLM, kein Retrieval-Agent nötig. Ablauf im Chat:
+
+1. Frage stellen, z. B. „How do I buy a vignette?“
+2. Recherche-Anzeige: Quellen durchsuchen, jede Quelle mit echtem Link lesen, Preise prüfen (`components/ResearchTrace.tsx`)
+3. Antwort erscheint Wort für Wort (`components/GuideMessage.tsx`), danach Quellen und Quest-Karte
+4. **„Start your journey“** öffnet den ASFINAG-Mautshop in einem neuen Tab
+
+Für den echten Retrieval-Agent `ASK_MODE=live` in `frontend/.env.local` setzen.
+
 Die Seite läuft auf [http://localhost:3000](http://localhost:3000). Der Agents-Playground aus `./scripts/demo.sh` nutzt denselben Port. Nur eines von beiden gleichzeitig starten.
 
 ## Aufgaben

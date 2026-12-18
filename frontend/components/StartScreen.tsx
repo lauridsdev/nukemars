@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnswerText } from "@/components/AnswerText";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Composer } from "@/components/Composer";
+import { GuideMessage } from "@/components/GuideMessage";
 import { Hero } from "@/components/Landing";
 import { NextStepCard } from "@/components/NextStepCard";
 import { Sprite } from "@/components/pixel/Sprite";
@@ -37,11 +37,15 @@ export function StartScreen() {
     document.documentElement.lang = text.htmlLang;
   }, [text.htmlLang]);
 
+  const followThread = useCallback(() => {
+    threadEnd.current?.scrollIntoView({ block: "end" });
+  }, []);
+
   useEffect(() => {
     if (chatting) {
-      threadEnd.current?.scrollIntoView({ block: "end" });
+      followThread();
     }
-  }, [chatting, items, pending, error]);
+  }, [chatting, items, pending, error, followThread]);
 
   async function submit(nextQuestion: string) {
     const trimmed = nextQuestion.trim();
@@ -152,18 +156,26 @@ export function StartScreen() {
                   <Sprite rows={STAR_TILE} palette={PAL} className="avatar" scale={4} />
                   <article className="answer card-px">
                     <p className="micro answer-tag">{text.guideName}</p>
-                    <AnswerText text={item.response.answer} />
-                    <Sources text={text} response={item.response} />
-                    {item.response.next_step ? (
-                      <NextStepCard
-                        step={item.response.next_step}
-                        useCase={item.response.use_case}
-                        language={language}
-                        chatSummary={item.question}
-                        text={text}
-                        onStart={() => setQuestStarted(true)}
-                      />
-                    ) : null}
+                    <GuideMessage
+                      response={item.response}
+                      text={text}
+                      onProgress={followThread}
+                      after={
+                        <>
+                          <Sources text={text} response={item.response} />
+                          {item.response.next_step ? (
+                            <NextStepCard
+                              step={item.response.next_step}
+                              useCase={item.response.use_case}
+                              language={language}
+                              chatSummary={item.question}
+                              text={text}
+                              onStart={() => setQuestStarted(true)}
+                            />
+                          ) : null}
+                        </>
+                      }
+                    />
                   </article>
                 </div>
               ),

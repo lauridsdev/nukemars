@@ -41,6 +41,11 @@ export type Copy = {
   errorGeneric: string;
   empty: string;
   languageName: string;
+  researchSearch: string;
+  researchReading: string;
+  researchCheck: string;
+  researchWrite: string;
+  researchDone: string;
 };
 
 export const copy: Record<Language, Copy> = {
@@ -93,6 +98,11 @@ export const copy: Record<Language, Copy> = {
     errorGeneric: "Die Antwort ist gerade nicht erreichbar. Versuch es noch einmal.",
     empty: "Schreib zuerst, was du erledigen möchtest.",
     languageName: "Deutsch",
+    researchSearch: "Durchsuche offizielle Quellen",
+    researchReading: "Lese",
+    researchCheck: "Prüfe Preise und Daten",
+    researchWrite: "Schreibe deinen Guide",
+    researchDone: "{n} offizielle Quellen recherchiert",
   },
   en: {
     htmlLang: "en",
@@ -143,5 +153,10 @@ export const copy: Record<Language, Copy> = {
     errorGeneric: "The answer is unavailable right now. Try again.",
     empty: "Write what you need to get done first.",
     languageName: "English",
+    researchSearch: "Searching official sources",
+    researchReading: "Reading",
+    researchCheck: "Checking prices and dates",
+    researchWrite: "Writing your guide",
+    researchDone: "Researched {n} official sources",
   },
 };
