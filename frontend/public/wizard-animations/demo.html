@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard animations demo</title>
+<link rel="stylesheet" href="wizard-animations.css">
+<style>
+body{margin:0;padding:32px;background:#E2AF70;font-family:system-ui,sans-serif;color:#3A1D18}
+main{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end}
+section{display:flex;flex-direction:column;align-items:center;gap:16px}
+h2{font-size:16px;margin:0}
+.again{font:inherit;padding:10px 16px;border:0;border-radius:4px;background:#3A1D18;color:#FFF3C4;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<section><h2>Idle (loop)</h2>
+<div class="wz wz-idle">
+<div style="position: relative; width: 288px; height: 416px; flex: none" role="img" aria-label="Pixel wizard breathing gently">
+<img class="L shadow" src="assets/shadow.png" alt="">
+<div class="g bodyg"><img class="L pack" src="assets/pack.png" alt=""><img class="L " src="assets/body.png" alt=""><img class="L " src="assets/arm.png" alt=""></div>
+<img class="L " src="assets/legs.png" alt="">
+<div class="g staffg"><img class="L " src="assets/staff.png" alt=""></div>
+<div class="g headg"><img class="L " src="assets/head.png" alt=""><img class="L blink" src="assets/blink.png" alt=""><img class="L hat" src="assets/hat.png" alt=""></div>
+</div>
+</div>
+</section>
+<section><h2>Happy wave (loop)</h2>
+<div class="wz wz-wave">
+<div class="wave" style="position: relative; width: 288px; height: 416px; flex: none" role="img" aria-label="Pixel wizard waving both arms wildly">
+<img class="L shadow" src="assets/shadow.png" alt="">
+<div class="g fig"><div class="g sq"><div class="g swy">
+<div class="g bodyg"><img class="L pack" src="assets/pack.png" alt=""><img class="L " src="assets/body.png" alt=""><img class="L " src="assets/patch.png" alt=""></div>
+<img class="L legL" src="assets/leg-left.png" alt=""><img class="L legR" src="assets/leg-right.png" alt="">
+<div class="g staffg"><img class="L " src="assets/staff-planted.png" alt=""></div>
+<div class="g headg"><img class="L " src="assets/head.png" alt=""><img class="L " src="assets/happy.png" alt=""><img class="L hat" src="assets/hat.png" alt=""></div>
+<div class="arm8 armL" aria-hidden="true"></div>
+<div class="arm8 armR" aria-hidden="true"></div>
+</div></div></div>
+</div>
+</div>
+</section>
+<section><h2>Poke reaction (click him)</h2>
+<div class="wz wz-poke">
+<button type="button" class="poke" data-wz-poke aria-label="Poke the wizard">
+<img class="L shadow" src="assets/shadow.png" alt="">
+<div class="g fig"><div class="g sq"><div class="g spin">
+<div class="g bodyg"><img class="L pack" src="assets/pack.png" alt=""><img class="L " src="assets/body.png" alt=""><img class="L patch" src="assets/patch.png" alt=""><img class="L armrest" src="assets/arm.png" alt=""></div>
+<img class="L legL" src="assets/leg-left.png" alt=""><img class="L legR" src="assets/leg-right.png" alt="">
+<div class="g staffg"><div class="g stafj"><img class="L " src="assets/staff.png" alt=""></div></div>
+<div class="g headg"><img class="L " src="assets/head.png" alt=""><img class="L blink" src="assets/blink.png" alt=""><img class="L face" src="assets/happy.png" alt=""><div class="g hatg"><img class="L hat" src="assets/hat.png" alt=""></div></div>
+<div class="jarm" aria-hidden="true"></div>
+</div></div></div>
+<div class="star" style="position: absolute; left: 121px; top: 120px; width: 30px; height: 30px; --dx: -110px; --dy: -60px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 120px; width: 30px; height: 30px; --dx: -80px; --dy: -120px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#2F8A8F"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 120px; width: 30px; height: 30px; --dx: 0px; --dy: -150px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 120px; width: 30px; height: 30px; --dx: 85px; --dy: -115px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 120px; width: 30px; height: 30px; --dx: 115px; --dy: -50px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#2F8A8F"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 120px; width: 30px; height: 30px; --dx: -130px; --dy: 10px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="bang" style="position: absolute; left: 196px; top: -40px; width: 48px; height: 64px"><svg width="48" height="64" viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h4v1h1v5H5v1H4v1H3V7H1V6H0V1h1z" fill="#FFF3C4"/><path d="M2 1h2v3H2zM2 5h2v1H2z" fill="#3A1D18"/></svg></div>
+</button>
+</div>
+</section>
+<section><h2>Painting (loop)</h2>
+<div class="wz wz-painting">
+<div class="stage" role="img" aria-label="Pixel wizard painting a landscape at his easel">
+<div class="sc">
+<img class="S" src="assets/painting-background.jpg" alt="">
+<div class="dab" style="left: 236px; top: 372px; background: #F4E3A1; animation-name: d0"></div>
+<div class="dab" style="left: 252px; top: 390px; background: #E0645A; animation-name: d1"></div>
+<div class="dab" style="left: 224px; top: 398px; background: #F2C14E; animation-name: d2"></div>
+<div class="dab" style="left: 262px; top: 364px; background: #FFFFFF; animation-name: d3"></div>
+<div class="dab" style="left: 242px; top: 408px; background: #E0645A; animation-name: d4"></div>
+<div class="dab" style="left: 214px; top: 380px; background: #F2C14E; animation-name: d5"></div>
+<div class="S pbody">
+<img class="S" src="assets/painting-body.png" alt="">
+<div class="blink" style="left: 378px; top: 246px; width: 16px; height: 27px; background: #F8A966"></div>
+<div class="blink" style="left: 424px; top: 246px; width: 17px; height: 27px; background: #F8A966"></div>
+<img class="S parm" src="assets/painting-brush-arm.png" alt="">
+</div>
+</div>
+</div>
+</div>
+</section>
+<section><h2>Campfire (loop)</h2>
+<div class="wz wz-campfire">
+<div class="stage" role="img" aria-label="Pixel wizard toasting a marshmallow over a crackling campfire">
+<div class="sc">
+<img class="S" src="assets/campfire-background.jpg" alt="">
+<div class="S fbody">
+<img class="S" src="assets/campfire-body.png" alt="">
+<div class="blink" style="left: 391px; top: 293px; width: 17px; height: 29px; background: #F9AA67"></div>
+<div class="blink" style="left: 438px; top: 293px; width: 17px; height: 29px; background: #F9AA67"></div>
+<div class="S stick"><img class="S" src="assets/campfire-stick.png" alt=""><img class="S toast" src="assets/campfire-toast.png" alt=""></div>
+</div>
+<div class="flame" aria-hidden="true"></div>
+<div class="spark" style="left: 140px; top: 400px; --dx: -30px; background: #FFD36B; animation-duration: 2.2s; animation-delay: 0s"></div>
+<div class="spark" style="left: 165px; top: 380px; --dx: 25px; background: #F7A23B; animation-duration: 2.6s; animation-delay: 0.5s"></div>
+<div class="spark" style="left: 120px; top: 420px; --dx: -50px; background: #E8632B; animation-duration: 2.0s; animation-delay: 1.0s"></div>
+<div class="spark" style="left: 180px; top: 410px; --dx: 40px; background: #FFD36B; animation-duration: 2.4s; animation-delay: 1.4s"></div>
+<div class="spark" style="left: 150px; top: 390px; --dx: 10px; background: #F7A23B; animation-duration: 2.8s; animation-delay: 1.9s"></div>
+<div class="spark" style="left: 130px; top: 410px; --dx: -15px; background: #FFD36B; animation-duration: 2.3s; animation-delay: 0.8s"></div>
+<div class="glowl" aria-hidden="true"></div>
+</div>
+</div>
+</div>
+</section>
+<section><h2>Entrance (plays once)</h2>
+<div class="wz wz-entrance">
+<div class="enter" style="position: relative; width: 288px; height: 416px; flex: none" role="img" aria-label="Pixel wizard popping out of a puff of dust">
+<div class="g pop">
+<img class="L shadow" src="assets/shadow.png" alt="">
+<div class="g bodyg"><img class="L pack" src="assets/pack.png" alt=""><img class="L " src="assets/body.png" alt=""><img class="L " src="assets/arm.png" alt=""></div>
+<img class="L " src="assets/legs.png" alt="">
+<div class="g staffg"><img class="L " src="assets/staff.png" alt=""></div>
+<div class="g headg"><img class="L " src="assets/head.png" alt=""><img class="L blink" src="assets/blink.png" alt=""><img class="L hat" src="assets/hat.png" alt=""></div>
+</div>
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 56px; top: 160px; width: 160px; height: 160px; --dx: 0px; --dy: -70px; animation-delay: 0s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: -2px; top: 202px; width: 160px; height: 160px; --dx: -82px; --dy: 43px; animation-delay: 0.04s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 114px; top: 202px; width: 160px; height: 160px; --dx: 82px; --dy: 43px; animation-delay: 0.06s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 56px; top: 70px; width: 160px; height: 160px; --dx: 0px; --dy: -140px; animation-delay: 0.02s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 36px; top: 140px; width: 112px; height: 112px; --dx: -87px; --dy: -97px; animation-delay: 0.08s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 124px; top: 140px; width: 112px; height: 112px; --dx: 87px; --dy: -97px; animation-delay: 0.05s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: -2px; top: 288px; width: 112px; height: 112px; --dx: -64px; --dy: 59px; animation-delay: 0.1s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 162px; top: 288px; width: 112px; height: 112px; --dx: 64px; --dy: 59px; animation-delay: 0.09s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 56px; top: 250px; width: 160px; height: 160px; --dx: 0px; --dy: 80px; animation-delay: 0.03s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 80px; top: 16px; width: 112px; height: 112px; --dx: 0px; --dy: -140px; animation-delay: 0.07s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: -16px; top: 194px; width: 112px; height: 112px; --dx: -108px; --dy: -8px; animation-delay: 0.12s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 176px; top: 194px; width: 112px; height: 112px; --dx: 108px; --dy: -8px; animation-delay: 0.11s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 148px; top: 0px; width: 112px; height: 112px; --dx: 40px; --dy: -132px; animation-delay: 0.05s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: -4px; top: 72px; width: 112px; height: 112px; --dx: -70px; --dy: -115px; animation-delay: 0.07s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 80px; top: 336px; width: 112px; height: 112px; --dx: 0px; --dy: 80px; animation-delay: 0.04s">
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: -150px; --dy: -90px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: -90px; --dy: -170px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#2F8A8F"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 10px; --dy: -200px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 110px; --dy: -160px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 160px; --dy: -70px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#2F8A8F"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: -170px; --dy: 20px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 170px; --dy: 40px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+</div>
+</div>
+<button type="button" class="again" data-target="entrance">Play again</button>
+</section>
+<section><h2>Exit (plays once)</h2>
+<div class="wz wz-exit">
+<div class="exit run" style="position: relative; width: 288px; height: 416px; flex: none" role="img" aria-label="Pixel wizard vanishing in a puff of dust">
+<div class="g pop">
+<img class="L shadow" src="assets/shadow.png" alt="">
+<div class="g bodyg"><img class="L pack" src="assets/pack.png" alt=""><img class="L " src="assets/body.png" alt=""><img class="L " src="assets/arm.png" alt=""></div>
+<img class="L " src="assets/legs.png" alt="">
+<div class="g staffg"><img class="L " src="assets/staff.png" alt=""></div>
+<div class="g headg"><img class="L " src="assets/head.png" alt=""><img class="L blink" src="assets/blink.png" alt=""><img class="L hat" src="assets/hat.png" alt=""></div>
+</div>
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 56px; top: 160px; width: 160px; height: 160px; --dx: 0px; --dy: -70px; animation-delay: 0s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: -2px; top: 202px; width: 160px; height: 160px; --dx: -82px; --dy: 43px; animation-delay: 0.04s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 114px; top: 202px; width: 160px; height: 160px; --dx: 82px; --dy: 43px; animation-delay: 0.06s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 56px; top: 70px; width: 160px; height: 160px; --dx: 0px; --dy: -140px; animation-delay: 0.02s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 36px; top: 140px; width: 112px; height: 112px; --dx: -87px; --dy: -97px; animation-delay: 0.08s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 124px; top: 140px; width: 112px; height: 112px; --dx: 87px; --dy: -97px; animation-delay: 0.05s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: -2px; top: 288px; width: 112px; height: 112px; --dx: -64px; --dy: 59px; animation-delay: 0.1s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 162px; top: 288px; width: 112px; height: 112px; --dx: 64px; --dy: 59px; animation-delay: 0.09s">
+<img class="puff" src="assets/puff-large.png" alt="" style="left: 56px; top: 250px; width: 160px; height: 160px; --dx: 0px; --dy: 80px; animation-delay: 0.03s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 80px; top: 16px; width: 112px; height: 112px; --dx: 0px; --dy: -140px; animation-delay: 0.07s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: -16px; top: 194px; width: 112px; height: 112px; --dx: -108px; --dy: -8px; animation-delay: 0.12s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 176px; top: 194px; width: 112px; height: 112px; --dx: 108px; --dy: -8px; animation-delay: 0.11s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 148px; top: 0px; width: 112px; height: 112px; --dx: 40px; --dy: -132px; animation-delay: 0.05s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: -4px; top: 72px; width: 112px; height: 112px; --dx: -70px; --dy: -115px; animation-delay: 0.07s">
+<img class="puff" src="assets/puff-small.png" alt="" style="left: 80px; top: 336px; width: 112px; height: 112px; --dx: 0px; --dy: 80px; animation-delay: 0.04s">
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: -150px; --dy: -90px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: -90px; --dy: -170px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#2F8A8F"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 10px; --dy: -200px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 110px; --dy: -160px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 160px; --dy: -70px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#2F8A8F"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: -170px; --dy: 20px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+<div class="star" style="position: absolute; left: 121px; top: 200px; width: 30px; height: 30px; --dx: 170px; --dy: 40px"><svg width="30" height="30" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" fill="#FFF3C4"/></svg></div>
+</div>
+</div>
+<button type="button" class="again" data-target="exit">Play again</button>
+</section>
+</main>
+<script src="wizard-animations.js"></script>
+<script>
+document.querySelectorAll('.again').forEach(function (b) {
+  b.addEventListener('click', function () {
+    WizardAnimations.replay(b.parentNode.querySelector('.wz-' + b.dataset.target));
+  });
+});
+</script>
+</body>
+</html>

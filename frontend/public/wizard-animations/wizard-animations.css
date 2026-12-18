@@ -1,0 +1,208 @@
+/* Wizard animations: generated from the Claude design canvas. Each animation is scoped under .wz-<name>. */
+.wz{position:relative;display:inline-block;line-height:0}
+.wz img{max-width:none}
+
+/* ---------- Idle (loop) ---------- */
+.wz-idle .L{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;pointer-events:none}
+.wz-idle .g{position:absolute;left:0;top:0;width:288px;height:416px}
+@keyframes wz-idle-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(.975,1.05)}55%{transform:scale(.985,1.035)}72%{transform:scale(1.02,.98)}86%{transform:scale(1,1)}}
+@keyframes wz-idle-headbob{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-2deg)}55%{transform:translateY(-6px) rotate(-1.5deg)}72%{transform:translateY(2px) rotate(.5deg)}86%{transform:translateY(0)}}
+@keyframes wz-idle-hatwob{0%,100%{transform:rotate(0)}45%{transform:translateY(-5px) rotate(-4deg)}62%{transform:translateY(-2px) rotate(2deg)}80%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-idle-packbob{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(3deg)}78%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-idle-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
+@keyframes wz-idle-shad{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.94)}}
+@keyframes wz-idle-blink{0%,89.9%{opacity:0}90%,94%{opacity:1}94.1%,100%{opacity:0}}
+.wz-idle .bodyg{transform-origin:136px 336px;animation:wz-idle-breathe 2.4s ease-in-out infinite}
+.wz-idle .headg{transform-origin:136px 184px;animation:wz-idle-headbob 2.4s ease-in-out infinite}
+.wz-idle .hat{transform-origin:136px 128px;animation:wz-idle-hatwob 2.4s ease-in-out .12s infinite}
+.wz-idle .pack{transform-origin:200px 184px;animation:wz-idle-packbob 2.4s ease-in-out .15s infinite}
+.wz-idle .staffg{transform-origin:84px 392px;animation:wz-idle-sway 2.4s ease-in-out infinite}
+.wz-idle .shadow{transform-origin:128px 400px;animation:wz-idle-shad 2.4s ease-in-out infinite}
+.wz-idle .blink{opacity:0;animation:wz-idle-blink 4.2s linear infinite}
+@media (prefers-reduced-motion: reduce){.wz-idle,.wz-idle *,.wz-idle *::before,.wz-idle *::after{animation:none!important}}
+
+/* ---------- Happy wave (loop) ---------- */
+.wz-wave .L{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;pointer-events:none}
+.wz-wave .g{position:absolute;left:0;top:0;width:288px;height:416px}
+@keyframes wz-wave-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(.975,1.05)}55%{transform:scale(.985,1.035)}72%{transform:scale(1.02,.98)}86%{transform:scale(1,1)}}
+@keyframes wz-wave-headbob{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-2deg)}55%{transform:translateY(-6px) rotate(-1.5deg)}72%{transform:translateY(2px) rotate(.5deg)}86%{transform:translateY(0)}}
+@keyframes wz-wave-hatwob{0%,100%{transform:rotate(0)}45%{transform:translateY(-5px) rotate(-4deg)}62%{transform:translateY(-2px) rotate(2deg)}80%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-wave-packbob{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(3deg)}78%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-wave-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
+@keyframes wz-wave-shad{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.94)}}
+@keyframes wz-wave-blink{0%,89.9%{opacity:0}90%,94%{opacity:1}94.1%,100%{opacity:0}}
+.wz-wave .bodyg{transform-origin:136px 336px;animation:wz-wave-breathe 2.4s ease-in-out infinite}
+.wz-wave .headg{transform-origin:136px 184px;animation:wz-wave-headbob 2.4s ease-in-out infinite}
+.wz-wave .hat{transform-origin:136px 128px;animation:wz-wave-hatwob 2.4s ease-in-out .12s infinite}
+.wz-wave .pack{transform-origin:200px 184px;animation:wz-wave-packbob 2.4s ease-in-out .15s infinite}
+.wz-wave .staffg{transform-origin:84px 392px;animation:wz-wave-sway 2.4s ease-in-out infinite}
+.wz-wave .shadow{transform-origin:128px 400px;animation:wz-wave-shad 2.4s ease-in-out infinite}
+.wz-wave .blink{opacity:0;animation:wz-wave-blink 4.2s linear infinite}
+@keyframes wz-wave-shake{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes wz-wave-pump{0%,100%{transform:scale(1.03,.97)}50%{transform:scale(.98,1.025)}}
+@keyframes wz-wave-headx{0%,100%{transform:translateY(1px) rotate(5deg)}50%{transform:translateY(-3px) rotate(-5deg)}}
+@keyframes wz-wave-hatx{0%,100%{transform:rotate(-5deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+@keyframes wz-wave-packx{0%,100%{transform:translateY(1px) rotate(-4deg)}50%{transform:translateY(-4px) rotate(5deg)}}
+@keyframes wz-wave-shadx{0%,100%{transform:scaleX(1.03)}50%{transform:scaleX(.97)}}
+@keyframes wz-wave-staffx{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes wz-wave-wav{to{background-position:-2304px 0}}
+.wz-wave .wave .swy{transform-origin:136px 400px;animation:wz-wave-shake .36s ease-in-out infinite}
+.wz-wave .wave .sq{transform-origin:136px 400px;animation:wz-wave-pump .18s ease-in-out infinite}
+.wz-wave .wave .headg{animation:wz-wave-headx .36s ease-in-out .04s infinite}
+.wz-wave .wave .hat{animation:wz-wave-hatx .36s ease-in-out .08s infinite}
+.wz-wave .wave .pack{animation:wz-wave-packx .36s ease-in-out .1s infinite}
+.wz-wave .wave .shadow{animation:wz-wave-shadx .36s ease-in-out infinite}
+.wz-wave .wave .staffg{transform-origin:84px 392px;animation:wz-wave-staffx .36s ease-in-out .06s infinite}
+.wz-wave .wave .bodyg{animation:none}
+.wz-wave .arm8{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;background-position:0 0;background-size:2304px 416px;background-repeat:no-repeat;animation:wz-wave-wav .36s steps(8) infinite}
+.wz-wave .armR{background-image:url(assets/wave-arm-right-sheet.png)}
+.wz-wave .armL{background-image:url(assets/wave-arm-left-sheet.png);animation-delay:-.18s}
+@media (prefers-reduced-motion: reduce){.wz-wave,.wz-wave *,.wz-wave *::before,.wz-wave *::after{animation:none!important}}
+
+/* ---------- Poke reaction (click him) ---------- */
+.wz-poke .L{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;pointer-events:none}
+.wz-poke .g{position:absolute;left:0;top:0;width:288px;height:416px}
+@keyframes wz-poke-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(.975,1.05)}55%{transform:scale(.985,1.035)}72%{transform:scale(1.02,.98)}86%{transform:scale(1,1)}}
+@keyframes wz-poke-headbob{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-2deg)}55%{transform:translateY(-6px) rotate(-1.5deg)}72%{transform:translateY(2px) rotate(.5deg)}86%{transform:translateY(0)}}
+@keyframes wz-poke-hatwob{0%,100%{transform:rotate(0)}45%{transform:translateY(-5px) rotate(-4deg)}62%{transform:translateY(-2px) rotate(2deg)}80%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-poke-packbob{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(3deg)}78%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-poke-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
+@keyframes wz-poke-shad{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.94)}}
+@keyframes wz-poke-blink{0%,89.9%{opacity:0}90%,94%{opacity:1}94.1%,100%{opacity:0}}
+.wz-poke .bodyg{transform-origin:136px 336px;animation:wz-poke-breathe 2.4s ease-in-out infinite}
+.wz-poke .headg{transform-origin:136px 184px;animation:wz-poke-headbob 2.4s ease-in-out infinite}
+.wz-poke .hat{transform-origin:136px 128px;animation:wz-poke-hatwob 2.4s ease-in-out .12s infinite}
+.wz-poke .pack{transform-origin:200px 184px;animation:wz-poke-packbob 2.4s ease-in-out .15s infinite}
+.wz-poke .staffg{transform-origin:84px 392px;animation:wz-poke-sway 2.4s ease-in-out infinite}
+.wz-poke .shadow{transform-origin:128px 400px;animation:wz-poke-shad 2.4s ease-in-out infinite}
+.wz-poke .blink{opacity:0;animation:wz-poke-blink 4.2s linear infinite}
+@keyframes wz-poke-jumpY{0%,14%{transform:translateY(0);animation-timing-function:cubic-bezier(.15,.7,.35,1)}46%{transform:translateY(-100px);animation-timing-function:cubic-bezier(.55,0,.85,.45)}70%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}79%{transform:translateY(-12px);animation-timing-function:cubic-bezier(.55,0,.85,.45)}87%,100%{transform:translateY(0)}}
+@keyframes wz-poke-squash{0%{transform:none}12%{transform:scale(1.14,.84)}20%{transform:scale(.9,1.12)}36%{transform:none}62%{transform:scale(.95,1.07)}70%{transform:scale(1.16,.84)}78%{transform:scale(.97,1.04)}86%{transform:scale(1.03,.97)}94%,100%{transform:none}}
+@keyframes wz-poke-spin{0%,18%{transform:none}46%{transform:rotate(-7deg)}66%{transform:rotate(2deg)}76%,100%{transform:none}}
+@keyframes wz-poke-kickL{0%,16%{transform:none}28%{transform:translateY(-6px) rotate(22deg)}40%{transform:translateY(-8px) rotate(-12deg)}52%{transform:translateY(-8px) rotate(18deg)}63%{transform:translateY(-2px) rotate(-4deg)}70%,100%{transform:none}}
+@keyframes wz-poke-kickR{0%,16%{transform:none}28%{transform:translateY(-6px) rotate(-20deg)}40%{transform:translateY(-8px) rotate(14deg)}52%{transform:translateY(-8px) rotate(-18deg)}63%{transform:translateY(-2px) rotate(5deg)}70%,100%{transform:none}}
+@keyframes wz-poke-armfl{0%,13%{opacity:0;background-position:0 0}14%{opacity:1;background-position:0 0}17%{background-position:-288px 0}20%{background-position:-576px 0}23%{background-position:-864px 0}26%{background-position:-1152px 0}30%{background-position:-1440px 0}44%{background-position:-1152px 0}48%{background-position:-1440px 0}52%{background-position:-1152px 0}56%{background-position:-1440px 0}62%{background-position:-1152px 0}65%{background-position:-864px 0}68%{background-position:-576px 0}71%{background-position:-288px 0}74%{opacity:1;background-position:0 0}76%,100%{opacity:0}}
+@keyframes wz-poke-armhide{0%,13%{opacity:1}14%,75%{opacity:0}76%,100%{opacity:1}}
+@keyframes wz-poke-patchshow{0%,16%{opacity:0}17%,70%{opacity:1}71%,100%{opacity:0}}
+@keyframes wz-poke-staffj{0%,16%{transform:none}46%{transform:rotate(-12deg)}68%{transform:rotate(3deg)}80%,100%{transform:none}}
+@keyframes wz-poke-hatfly{0%,14%{transform:none}36%{transform:translateY(-36px) rotate(-16deg)}52%{transform:translateY(-58px) rotate(14deg)}70%{transform:translateY(-10px) rotate(-8deg)}80%{transform:translateY(4px) rotate(3deg)}90%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes wz-poke-shadj{0%,14%{transform:none}46%{transform:scaleX(.5);opacity:.45}70%{transform:scaleX(1.18)}84%,100%{transform:none}}
+.wz-poke .jarm{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;pointer-events:none;opacity:0;background:url(assets/jump-arm-sheet.png) 0 0/1728px 416px no-repeat}
+.wz-poke .patch{opacity:0}
+@keyframes wz-poke-face{0%{opacity:0}8%,90%{opacity:1}100%{opacity:0}}
+@keyframes wz-poke-burst{0%,18%{opacity:0;transform:scale(.3)}30%{opacity:1}70%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(90deg)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) scale(.5) rotate(180deg)}}
+@keyframes wz-poke-bang{0%{opacity:0;transform:scale(.2)}12%{opacity:1;transform:scale(1.3)}22%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
+.wz-poke .star,.wz-poke .bang,.wz-poke .face{opacity:0}
+.wz-poke .on .fig{animation:wz-poke-jumpY 1.3s linear}
+.wz-poke .on .sq{transform-origin:136px 400px;animation:wz-poke-squash 1.3s ease-in-out}
+.wz-poke .on .spin{transform-origin:136px 260px;animation:wz-poke-spin 1.3s ease-in-out}
+.wz-poke .on .legL{transform-origin:124px 344px;animation:wz-poke-kickL 1.3s ease-in-out}
+.wz-poke .on .legR{transform-origin:156px 344px;animation:wz-poke-kickR 1.3s ease-in-out}
+.wz-poke .on .jarm{animation:wz-poke-armfl 1.3s step-end}
+.wz-poke .on .armrest{animation:wz-poke-armhide 1.3s step-end}
+.wz-poke .on .patch{animation:wz-poke-patchshow 1.3s step-end}
+.wz-poke .on .stafj{transform-origin:84px 280px;animation:wz-poke-staffj 1.3s ease-in-out}
+.wz-poke .on .hatg{transform-origin:136px 128px;animation:wz-poke-hatfly 1.3s ease-in-out}
+.wz-poke .on .shadow{animation:wz-poke-shadj 1.3s ease-in-out}
+.wz-poke .on .face{animation:wz-poke-face 1.2s linear}
+.wz-poke .on .star{animation:wz-poke-burst .9s ease-out}
+.wz-poke .on .bang{transform-origin:24px 64px;animation:wz-poke-bang 1s ease-out}
+.wz-poke .poke{position:relative;display:block;width:288px;height:416px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.wz-poke .poke:focus-visible{outline:3px dashed #3A1D18;outline-offset:10px}
+@media (prefers-reduced-motion: reduce){.wz-poke,.wz-poke *,.wz-poke *::before,.wz-poke *::after{animation:none!important}}
+
+/* ---------- Painting (loop) ---------- */
+.wz-painting .stage{position:relative;width:416px;height:416px;flex:none;overflow:hidden;border-radius:4px}
+.wz-painting .sc{position:absolute;left:0;top:0;width:736px;height:736px;transform:scale(.6047) translate(-24px,-24px);transform-origin:0 0}
+.wz-painting .S{position:absolute;left:0;top:0;width:736px;height:736px;pointer-events:none}
+@keyframes wz-painting-blink{0%,91.9%{opacity:0}92%,95.5%{opacity:1}95.6%,100%{opacity:0}}
+.wz-painting .blink{position:absolute;opacity:0;animation:wz-painting-blink 4.6s linear infinite}
+@keyframes wz-painting-breathe{0%,100%{transform:none}50%{transform:scale(1.008,1.018)}}
+@keyframes wz-painting-stroke{0%,100%{transform:rotate(0)}18%{transform:translate(-3px,2px) rotate(-5deg)}34%{transform:rotate(2deg)}52%{transform:translate(-2px,1px) rotate(-4deg)}70%{transform:rotate(3deg)}86%{transform:rotate(-1deg)}}
+@keyframes wz-painting-nod{0%,100%{transform:none}50%{transform:translateY(2px) rotate(-1deg)}}
+.wz-painting .pbody{transform-origin:440px 640px;animation:wz-painting-breathe 3s ease-in-out infinite}
+.wz-painting .parm{transform-origin:372px 380px;animation:wz-painting-stroke 1.4s ease-in-out infinite}
+.wz-painting .dab{position:absolute;width:9px;height:9px;animation-duration:8.4s;animation-timing-function:ease-out;animation-iteration-count:infinite}
+@keyframes wz-painting-d0{0%,8%{opacity:0;transform:scale(.2)}10%{opacity:1;transform:scale(1.3)}12%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes wz-painting-d1{0%,22%{opacity:0;transform:scale(.2)}24%{opacity:1;transform:scale(1.3)}26%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes wz-painting-d2{0%,36%{opacity:0;transform:scale(.2)}38%{opacity:1;transform:scale(1.3)}40%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes wz-painting-d3{0%,50%{opacity:0;transform:scale(.2)}52%{opacity:1;transform:scale(1.3)}54%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes wz-painting-d4{0%,64%{opacity:0;transform:scale(.2)}66%{opacity:1;transform:scale(1.3)}68%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes wz-painting-d5{0%,78%{opacity:0;transform:scale(.2)}80%{opacity:1;transform:scale(1.3)}82%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.wz-painting,.wz-painting *,.wz-painting *::before,.wz-painting *::after{animation:none!important}}
+
+/* ---------- Campfire (loop) ---------- */
+.wz-campfire .stage{position:relative;width:416px;height:416px;flex:none;overflow:hidden;border-radius:4px}
+.wz-campfire .sc{position:absolute;left:0;top:0;width:736px;height:736px;transform:scale(.6047) translate(-24px,-24px);transform-origin:0 0}
+.wz-campfire .S{position:absolute;left:0;top:0;width:736px;height:736px;pointer-events:none}
+@keyframes wz-campfire-blink{0%,91.9%{opacity:0}92%,95.5%{opacity:1}95.6%,100%{opacity:0}}
+.wz-campfire .blink{position:absolute;opacity:0;animation:wz-campfire-blink 4.6s linear infinite}
+@keyframes wz-campfire-breathe{0%,100%{transform:none}50%{transform:scale(1.006,1.016)}}
+@keyframes wz-campfire-bob{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}62%{transform:rotate(1.5deg)}}
+@keyframes wz-campfire-toast{0%{opacity:0}85%,100%{opacity:1}}
+@keyframes wz-campfire-flick{to{background-position:-1904px 0}}
+@keyframes wz-campfire-glow{0%,100%{opacity:.55}18%{opacity:.85}31%{opacity:.6}52%{opacity:.95}70%{opacity:.5}84%{opacity:.8}}
+@keyframes wz-campfire-rise{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-190px) scale(.5)}}
+.wz-campfire .fbody{transform-origin:480px 600px;animation:wz-campfire-breathe 3.2s ease-in-out infinite}
+.wz-campfire .stick{transform-origin:352px 440px;animation:wz-campfire-bob 2.6s ease-in-out infinite}
+.wz-campfire .toast{opacity:.6;animation:wz-campfire-toast 9s linear infinite}
+.wz-campfire .flame{position:absolute;left:35px;top:340px;width:238px;height:261px;background:url(assets/campfire-flame-sheet.png) 0 0/1904px 261px no-repeat;animation:wz-campfire-flick .72s steps(8) infinite}
+.wz-campfire .glowl{position:absolute;inset:0;background:radial-gradient(circle at 150px 500px,rgba(255,176,72,.42),rgba(255,140,50,.12) 260px,rgba(255,140,50,0) 420px);mix-blend-mode:screen;animation:wz-campfire-glow 1.9s ease-in-out infinite}
+.wz-campfire .spark{position:absolute;width:11px;height:11px;opacity:0;animation-name:wz-campfire-rise;animation-timing-function:ease-out;animation-iteration-count:infinite}
+@media (prefers-reduced-motion: reduce){.wz-campfire,.wz-campfire *,.wz-campfire *::before,.wz-campfire *::after{animation:none!important}}
+
+/* ---------- Entrance (plays once) ---------- */
+.wz-entrance .L{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;pointer-events:none}
+.wz-entrance .g{position:absolute;left:0;top:0;width:288px;height:416px}
+@keyframes wz-entrance-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(.975,1.05)}55%{transform:scale(.985,1.035)}72%{transform:scale(1.02,.98)}86%{transform:scale(1,1)}}
+@keyframes wz-entrance-headbob{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-2deg)}55%{transform:translateY(-6px) rotate(-1.5deg)}72%{transform:translateY(2px) rotate(.5deg)}86%{transform:translateY(0)}}
+@keyframes wz-entrance-hatwob{0%,100%{transform:rotate(0)}45%{transform:translateY(-5px) rotate(-4deg)}62%{transform:translateY(-2px) rotate(2deg)}80%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-entrance-packbob{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(3deg)}78%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-entrance-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
+@keyframes wz-entrance-shad{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.94)}}
+@keyframes wz-entrance-blink{0%,89.9%{opacity:0}90%,94%{opacity:1}94.1%,100%{opacity:0}}
+.wz-entrance .bodyg{transform-origin:136px 336px;animation:wz-entrance-breathe 2.4s ease-in-out infinite}
+.wz-entrance .headg{transform-origin:136px 184px;animation:wz-entrance-headbob 2.4s ease-in-out infinite}
+.wz-entrance .hat{transform-origin:136px 128px;animation:wz-entrance-hatwob 2.4s ease-in-out .12s infinite}
+.wz-entrance .pack{transform-origin:200px 184px;animation:wz-entrance-packbob 2.4s ease-in-out .15s infinite}
+.wz-entrance .staffg{transform-origin:84px 392px;animation:wz-entrance-sway 2.4s ease-in-out infinite}
+.wz-entrance .shadow{transform-origin:128px 400px;animation:wz-entrance-shad 2.4s ease-in-out infinite}
+.wz-entrance .blink{opacity:0;animation:wz-entrance-blink 4.2s linear infinite}
+.wz-entrance .puff{position:absolute;image-rendering:pixelated;opacity:0;pointer-events:none;animation-duration:4s;animation-iteration-count:1;animation-fill-mode:forwards;animation-timing-function:cubic-bezier(.25,.7,.35,1)}
+.wz-entrance .star{opacity:0}
+.wz-entrance .pop{transform-origin:136px 400px}
+@keyframes wz-entrance-puffin{0%{opacity:0;transform:translate(0,0) scale(0)}1%{opacity:1;transform:translate(0,0) scale(.3)}6%{transform:translate(0,0) scale(1.12)}11%{transform:translate(calc(var(--dx) * .15),calc(var(--dy) * .15)) scale(1)}30%{opacity:1;transform:translate(calc(var(--dx) * .8),calc(var(--dy) * .8)) scale(.45)}38%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+@keyframes wz-entrance-popin{0%,9.9%{opacity:0;transform:scale(.3)}10%{opacity:1;transform:translateY(-10px) scale(.55,1.25)}17%{transform:translateY(-48px) scale(.92,1.1)}25%{transform:translateY(0) scale(1.18,.82)}31%{transform:translateY(-10px) scale(.95,1.06)}37%{transform:scale(1.03,.97)}43%,100%{opacity:1;transform:none}}
+@keyframes wz-entrance-burst{0%,10%{opacity:0;transform:scale(.3)}13%{opacity:1}30%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(90deg)}38%,100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) scale(.4) rotate(180deg)}}
+.wz-entrance .enter .pop{animation:wz-entrance-popin 4s ease-in-out forwards}
+.wz-entrance .enter .puff{animation-name:wz-entrance-puffin}
+.wz-entrance .enter .star{animation:wz-entrance-burst 4s ease-out forwards}
+@media (prefers-reduced-motion: reduce){.wz-entrance,.wz-entrance *,.wz-entrance *::before,.wz-entrance *::after{animation:none!important}}
+
+/* ---------- Exit (plays once) ---------- */
+.wz-exit .L{position:absolute;left:0;top:0;width:288px;height:416px;image-rendering:pixelated;pointer-events:none}
+.wz-exit .g{position:absolute;left:0;top:0;width:288px;height:416px}
+@keyframes wz-exit-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(.975,1.05)}55%{transform:scale(.985,1.035)}72%{transform:scale(1.02,.98)}86%{transform:scale(1,1)}}
+@keyframes wz-exit-headbob{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-2deg)}55%{transform:translateY(-6px) rotate(-1.5deg)}72%{transform:translateY(2px) rotate(.5deg)}86%{transform:translateY(0)}}
+@keyframes wz-exit-hatwob{0%,100%{transform:rotate(0)}45%{transform:translateY(-5px) rotate(-4deg)}62%{transform:translateY(-2px) rotate(2deg)}80%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-exit-packbob{0%,100%{transform:none}50%{transform:translateY(-5px) rotate(3deg)}78%{transform:translateY(1px) rotate(-1deg)}}
+@keyframes wz-exit-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
+@keyframes wz-exit-shad{0%,100%{transform:scaleX(1)}45%{transform:scaleX(.94)}}
+@keyframes wz-exit-blink{0%,89.9%{opacity:0}90%,94%{opacity:1}94.1%,100%{opacity:0}}
+.wz-exit .bodyg{transform-origin:136px 336px;animation:wz-exit-breathe 2.4s ease-in-out infinite}
+.wz-exit .headg{transform-origin:136px 184px;animation:wz-exit-headbob 2.4s ease-in-out infinite}
+.wz-exit .hat{transform-origin:136px 128px;animation:wz-exit-hatwob 2.4s ease-in-out .12s infinite}
+.wz-exit .pack{transform-origin:200px 184px;animation:wz-exit-packbob 2.4s ease-in-out .15s infinite}
+.wz-exit .staffg{transform-origin:84px 392px;animation:wz-exit-sway 2.4s ease-in-out infinite}
+.wz-exit .shadow{transform-origin:128px 400px;animation:wz-exit-shad 2.4s ease-in-out infinite}
+.wz-exit .blink{opacity:0;animation:wz-exit-blink 4.2s linear infinite}
+.wz-exit .puff{position:absolute;image-rendering:pixelated;opacity:0;pointer-events:none;animation-duration:2.8s;animation-iteration-count:1;animation-fill-mode:forwards;animation-timing-function:cubic-bezier(.25,.7,.35,1)}
+.wz-exit .star{opacity:0}
+.wz-exit .pop{transform-origin:136px 400px}
+@keyframes wz-exit-puffout{0%,15%{opacity:0;transform:translate(0,0) scale(0)}16%{opacity:1;transform:translate(0,0) scale(.3)}25%{transform:translate(0,0) scale(1.14)}31%,56%{transform:translate(0,0) scale(1)}65%{transform:translate(calc(var(--dx) * .15),calc(var(--dy) * .15)) scale(.92)}88%{opacity:1;transform:translate(calc(var(--dx) * .8),calc(var(--dy) * .8)) scale(.45)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+@keyframes wz-exit-popout{0%{opacity:1;transform:none}11%{transform:scale(1.12,.88)}19%{transform:scale(.96,1.05)}25%{transform:none}44.9%{opacity:1;transform:none}45%,100%{opacity:0;transform:none}}
+@keyframes wz-exit-burst{0%,45%{opacity:0;transform:scale(.3)}49%{opacity:1}75%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(90deg)}88%,100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 24px)) scale(.4) rotate(180deg)}}
+.wz-exit .run .pop{animation:wz-exit-popout 2.8s ease-in-out forwards}
+.wz-exit .run .puff{animation-name:wz-exit-puffout}
+.wz-exit .run .star{animation:wz-exit-burst 2.8s ease-out forwards}
+@media (prefers-reduced-motion: reduce){.wz-exit,.wz-exit *,.wz-exit *::before,.wz-exit *::after{animation:none!important}}
