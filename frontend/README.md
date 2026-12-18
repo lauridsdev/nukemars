@@ -2,7 +2,19 @@
 
 Die Webseite, auf der die Person fragt, den Guide mit Quellen bekommt und die Quest startet. Die Quest selbst läuft danach in der [Extension](../extension/README.md) neben der offiziellen Seite.
 
-> Noch kein Code. Tech-Stack-Vorschlag: Next.js + React + Tailwind. Entscheidung in `docs/decisions/` festhalten.
+Next.js und React. Entscheidung: [docs/decisions/001-start-page.md](../docs/decisions/001-start-page.md).
+
+```bash
+# Repo-Root, braucht LLM_RETRIEVAL_KEY in .env
+python3 retrieval-agent/api/server.py
+
+# anderes Terminal
+cd frontend
+npm install
+npm run dev
+```
+
+Die Seite läuft auf [http://localhost:3000](http://localhost:3000). Der Agents-Playground aus `./scripts/demo.sh` nutzt denselben Port. Nur eines von beiden gleichzeitig starten.
 
 ## Aufgaben
 

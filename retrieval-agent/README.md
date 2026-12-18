@@ -2,7 +2,7 @@
 
 Beantwortet Fragen zu Amtswegen auf Basis österreichischer Behördenquellen. Die Antwort ist der **Guide** vor der Quest: Schritte, Preise mit Stand, Quellen. Wenn es für den Use Case eine Quest gibt, setzt der Agent `next_step.quest_available`.
 
-> Noch kein Code. Sprache (Vorschlag: Python + FastAPI), Sprachmodell und Vektordatenbank sind offen.
+Der erste `POST /ask` steht in `api/server.py`. Er ruft Grok mit Websuche auf und formt die Antwort nach [api-contracts.md](../docs/api-contracts.md). Ein fester Index ersetzt diesen Aufruf später. Start: `python3 retrieval-agent/api/server.py` im Repo-Root, mit `LLM_RETRIEVAL_KEY` in `.env`.
 
 ## Aufgaben
 
