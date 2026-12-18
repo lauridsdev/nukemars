@@ -4,6 +4,16 @@ Hackathon-Projekt: ein KI-Agent für Amtswege in Österreich, inspiriert von Ame
 
 Mehr dazu: [docs/vision.md](docs/vision.md)
 
+## Demo starten
+
+Ein Befehl startet den LiveKit-Worker und den Playground. Voraussetzung: `uv`, Node, `pnpm` und die vier Werte in `.env` (`MAZED_API_KEY`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).
+
+```bash
+./scripts/demo.sh
+```
+
+Im Playground muss **Agent name** `nukemars` sein, bevor du auf Connect klickst. Danach einen Browser-Tab teilen und Englisch sprechen. Ablauf und Logs: [docs/livekit-agent.md](docs/livekit-agent.md).
+
 ## Aufbau
 
 | Ordner | Inhalt |

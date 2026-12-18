@@ -10,7 +10,7 @@ Details: [`docs/vision.md`](docs/vision.md), [`docs/architecture.md`](docs/archi
 | --- | --- |
 | `frontend/` | Chat-UI, Quellen, Start der Mazed-Session |
 | `retrieval-agent/` | Suche in Behördenquellen, `POST /ask`, Use-Case-Kontext |
-| `livekit-agent/` | LiveKit-Worker mit Mazed Percept-1. Start: [`docs/livekit-agent.md`](docs/livekit-agent.md) |
+| `livekit-agent/` | LiveKit-Worker mit Mazed Percept-1. Demo: `./scripts/demo.sh` |
 | `mazed-integration/` | Abläufe in `flows/`. Der laufende Prompt liegt im Worker, nicht im Canvas |
 | `docs/` | Vision, Architektur, Verträge, Flows, offene Fragen, Decisions |
 
@@ -51,7 +51,7 @@ Fachlich beachten: Reisepass nicht vollständig online — persönliches Erschei
 3. Modulgrenzen einhalten: Frontend ≠ Retrieval-Logik ≠ Mazed-Prompts. Teilen über die Verträge und `flows/`.
 4. Stack-Vorschläge (nicht final): Frontend Next.js + React + Tailwind; Retrieval Python + FastAPI. Festlegen → Decision-Datei.
 5. Retrieval-Hackathon-Scope: kleiner vorgebauter Index für Demo-Use-Cases, kein Live-Crawl tausender Seiten.
-6. Mazed läuft als Percept-1 im LiveKit-Worker. Start und Zugangsdaten: [`docs/livekit-agent.md`](docs/livekit-agent.md). Keine Agent-ID, Workspace-ID oder Replication. Beta nur Englisch. Hintergrund: [`docs/research/mazed.md`](docs/research/mazed.md).
+6. Mazed-Demo: `./scripts/demo.sh`. Der Playground muss den Agenten `nukemars` beim Connect mitschicken, sonst bleibt der Raum leer. Details: [`docs/livekit-agent.md`](docs/livekit-agent.md). Keine Agent-ID, Workspace-ID oder Replication. Beta nur Englisch. Hintergrund: [`docs/research/mazed.md`](docs/research/mazed.md).
 7. UI: einfache Sprache, barrierefrei, mehrsprachig vorbereiten (mind. DE/EN). Skills `/better-ui`, `/animate` nutzen wenn UI-Polish gefragt ist.
 8. Specs vor Code: große Features erst mit `/interview` → Spec in `.plans/`, dann bauen.
 
@@ -81,5 +81,5 @@ MCP: `livekit-docs` in `.cursor/mcp.json` (LiveKit Docs/SDK).
 | Getroffene Entscheidung | `docs/decisions/` |
 | Use-Case-Schritte / Unterlagen | `mazed-integration/flows/` |
 | Laufender Percept-Prompt / Begrüßung | `livekit-agent/nukemars_agent/guide.py` |
-| Worker starten | [`docs/livekit-agent.md`](docs/livekit-agent.md) |
+| Demo starten (Worker + Playground) | `./scripts/demo.sh`, Ablauf in [`docs/livekit-agent.md`](docs/livekit-agent.md) |
 | Quellenliste | `retrieval-agent/sources/` |

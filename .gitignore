@@ -18,6 +18,9 @@ dist/
 build/
 out/
 
+# Lokale Demo (Playground-Checkout, Logs, Secrets der .env.local)
+.demo/
+
 # Lokaler Index / Daten
 retrieval-agent/.index/
 *.sqlite

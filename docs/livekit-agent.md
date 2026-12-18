@@ -17,29 +17,33 @@ In der `.env` im Repo-Root, nicht committen. Vorlage: [`.env.example`](../.env.e
 
 ## Start
 
-[uv](https://docs.astral.sh/uv/) muss installiert sein. Die Python-Version zieht uv aus `livekit-agent/.python-version` (3.12).
+Ein Befehl, im Repo-Root. Er braucht [uv](https://docs.astral.sh/uv/), Node und pnpm.
 
 ```bash
 git pull
-cd livekit-agent
-uv sync
-uv run agent.py dev
+./scripts/demo.sh
 ```
 
-Im Log müssen diese beiden Zeilen stehen:
+Das startet zwei Prozesse:
+
+1. Den Worker `uv run agent.py dev` in `livekit-agent/`.
+2. Den [Agents Playground](https://github.com/livekit/agents-playground) auf [http://127.0.0.1:3000](http://127.0.0.1:3000), mit dem Agent-Namen `nukemars`.
+
+Der Checkout und die Logs liegen in `.demo/` und werden nicht committet. Beenden mit Ctrl-C. Ein Worker für das ganze Team reicht. Ein zweiter `agent.py dev` nimmt dieselben Jobs entgegen.
+
+Im Worker-Log müssen zuerst diese Zeilen stehen:
 
 - `plugin registered` mit `livekit.plugins.mazed`
 - `registered worker` mit `"agent_name": "nukemars"`
 
-LiveKit weist darauf hin, dass `agent.py dev` später durch `lk agent dev` ersetzt wird. Mit dem aktuellen Plugin funktioniert der erste Befehl.
-
-`uv run agent.py console` funktioniert nicht. Percept-1 braucht einen echten Raum, und `LIVEKIT_URL` muss aus dem Internet erreichbar sein. Die LiveKit-Cloud-URL erfüllt das.
-
-Ein laufender Worker reicht. Weitere `dev`-Prozesse mit dem Namen `nukemars` teilen sich die Jobs.
+`uv run agent.py console` funktioniert nicht. Percept-1 braucht einen echten Raum, und `LIVEKIT_URL` muss aus dem Internet erreichbar sein. Die LiveKit-Cloud-URL erfüllt das. LiveKit weist darauf hin, dass `agent.py dev` später durch `lk agent dev` ersetzt wird. Der erste Befehl funktioniert mit dem aktuellen Plugin.
 
 ## Daran reden
 
-Im LiveKit-Cloud-Projekt aus `LIVEKIT_URL` die Agent Console oder den Playground öffnen und einen Raum joinen. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm.
+1. Playground öffnen. **Agent name** muss `nukemars` sein. Steht dort `None`, den Namen eintragen.
+2. **Connect** klicken und das Mikrofon erlauben. Der Name wird nur in diesem Moment mitgeschickt. Ein schon verbundener Raum ohne Namen ruft den Worker nicht.
+3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
+4. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm.
 
 Der Agent führt auf Englisch durch den Reisepass-Ablauf. Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
 
