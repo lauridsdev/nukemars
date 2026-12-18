@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "LiveKit agent that guides passport appointments with Mazed Percept-1"
 requires-python = ">=3.12"
 dependencies = [
+    "aiohttp>=3.10",
     "livekit-agents~=1.8",
     "livekit-plugins-mazed",
     "python-dotenv>=1.0",
