@@ -43,10 +43,10 @@ Im Worker-Log müssen zuerst diese Zeilen stehen:
 
 ## Daran reden
 
-1. Playground öffnen. **Agent name** muss `nukemars` sein. Steht dort `None`, den Namen eintragen.
-2. **Connect** klicken und das Mikrofon erlauben. Der Name wird nur in diesem Moment mitgeschickt. Ein schon verbundener Raum ohne Namen ruft den Worker nicht.
+1. Playground öffnet sich automatisch mit `agent=nukemars&autoconnect=1` und verbindet sich selbstständig, sobald der Agent-Name gesetzt ist. Falls Chrome beim ersten Mal fragt, Mikrofon erlauben (und ggf. Audio-Autoplay mit einem Klick freigeben).
+2. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm.
 3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
-4. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm.
+4. Optional: Ein Klick auf das NukeMars-Extension-Icon auf `oesterreich.gv.at` pinnt den Tab und öffnet bzw. fokussiert den Playground automatisch.
 
 Der Agent führt auf Englisch durch den Reisepass-Ablauf. Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
 

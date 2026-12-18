@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEMO="$ROOT/.demo"
 PLAYGROUND="$DEMO/agents-playground"
-PLAYGROUND_URL="http://127.0.0.1:3000/#agent=nukemars&mic=1&screen=1&audio=1&video=1&chat=1"
+PLAYGROUND_URL="http://127.0.0.1:3000/#agent=nukemars&autoconnect=1&mic=1&screen=1&audio=1&video=1&chat=1"
 started_bridge=0
 started_worker=0
 started_playground=0

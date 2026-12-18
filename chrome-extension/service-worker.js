@@ -6,6 +6,9 @@
  */
 
 const BRIDGE_WS_URL = "ws://127.0.0.1:8765/ws";
+const PLAYGROUND_ORIGIN = "http://127.0.0.1:3000";
+const PLAYGROUND_AUTO_URL =
+  `${PLAYGROUND_ORIGIN}/#agent=nukemars&autoconnect=1&mic=1&screen=1&audio=1&video=1&chat=1`;
 const RECONNECT_ALARM = "nukemars-bridge-reconnect";
 const KEEPALIVE_INTERVAL_MS = 20000;
 const STORAGE_KEYS = {
@@ -119,7 +122,7 @@ async function ensureTabGroup(tab, title) {
   try {
     const groupId = await chrome.tabs.group({ tabIds: [tab.id] });
     await chrome.tabGroups.update(groupId, {
-      title: title || "NukeMars Guide",
+      title: title || "f* with bureaucracy",
       color: "cyan",
     });
     await setSessionState({ [STORAGE_KEYS.GROUP_ID]: groupId });
@@ -264,9 +267,40 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   }
 });
 
+async function ensurePlaygroundOpen() {
+  const allTabs = await chrome.tabs.query({});
+  const existing = allTabs.find((t) => isPlaygroundUrl(t.url));
+  if (existing && typeof existing.id === "number") {
+    await chrome.tabs.update(existing.id, { active: true });
+    return;
+  }
+
+  // Only open the local Playground if it is actually running on port 3000.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 800);
+  try {
+    const resp = await fetch(`${PLAYGROUND_ORIGIN}/`, {
+      method: "HEAD",
+      signal: controller.signal,
+    });
+    if (resp.ok || resp.status < 500) {
+      await chrome.tabs.create({ url: PLAYGROUND_AUTO_URL, active: true });
+    }
+  } catch {
+    // Playground is not running locally; keep the pinned tab focused.
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 chrome.action.onClicked.addListener(async (tab) => {
   connectBridge();
   if (!tab || typeof tab.id !== "number" || !isWebUrl(tab.url)) {
+    return;
+  }
+
+  if (isPlaygroundUrl(tab.url)) {
+    await updateBadge();
     return;
   }
 
@@ -284,16 +318,17 @@ chrome.action.onClicked.addListener(async (tab) => {
     }
   } else {
     await setSessionState({ [STORAGE_KEYS.PINNED_TAB_ID]: tab.id });
-    await ensureTabGroup(tab, "NukeMars Guide");
+    await ensureTabGroup(tab, "f* with bureaucracy");
     try {
       await chrome.tabs.sendMessage(tab.id, {
         type: "set_active",
         active: true,
-        guide_label: "NukeMars Guide",
+        guide_label: "f* with bureaucracy",
       });
     } catch {
       // Ignore if content script not ready yet.
     }
+    await ensurePlaygroundOpen();
   }
   await updateBadge();
 });

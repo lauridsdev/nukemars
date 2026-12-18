@@ -1,4 +1,4 @@
-# NukeMars Chrome Extension (Visual Guide Overlay)
+# f* with bureaucracy — Chrome Extension (Visual Guide Overlay)
 
 Zeigt visuelle Hinweise (Seiten-Glow, Spotlight-Rahmen, animierter Pointer und Klick-Ripple) direkt auf dem geteilten Behörden-Tab an, gesteuert über Tool-Calls des LiveKit-Agents.
 
@@ -10,7 +10,7 @@ Die Extension klickt **niemals** selbst und füllt **keine** Formulare aus — s
 2. Oben rechts **Entwicklermodus** aktivieren.
 3. **Entpackte Erweiterung laden** klicken und den Ordner `chrome-extension/` auswählen.
 
-Sobald `./scripts/demo.sh` läuft, springt das Extension-Badge automatisch auf **`ON`** (oder **`LIVE`** während einer aktiven Session). Ein Klick auf das Extension-Icon pinnt den aktuellen Tab als Guide-Tab und legt ihn in eine blaue Tab-Gruppe (`NukeMars Guide`).
+Sobald `./scripts/demo.sh` läuft, springt das Extension-Badge automatisch auf **`ON`** (oder **`LIVE`** während einer aktiven Session). Ein Klick auf das Extension-Icon auf einer Behördenseite pinnt den aktuellen Tab als Guide-Tab, legt ihn in eine blaue Tab-Gruppe (`f* with bureaucracy`) und öffnet (falls lokal gestartet) automatisch den LiveKit-Playground mit `agent=nukemars&autoconnect=1`.
 
 ## Schnelltest ohne Sprach-Session
 
