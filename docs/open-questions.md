@@ -19,9 +19,9 @@ Bitte Antworten direkt hier eintragen oder als Entscheidung nach `decisions/` ü
 
 ## Frontend
 
-- [ ] Tech-Stack (Vorschlag: Next.js + React + Tailwind)?
+- [x] Tech-Stack: Next.js 16 + React 19 + Tailwind 4, siehe [decisions/003-frontend-stack.md](decisions/003-frontend-stack.md).
 - [ ] Name und Branding: spielerisch, klar als unabhängiges Projekt erkennbar (kein Bundesadler, kein offizielles Design)?
-- [ ] Wie übergibt die Webseite `use_case` und `chat_summary` an die Extension (`externally_connectable` oder URL-Parameter)?
+- [ ] Wie übergibt die Webseite `use_case` und `chat_summary` an die Extension (`externally_connectable` oder URL-Parameter)? Das Frontend schickt vorerst beides: `chrome.runtime.sendMessage` an `NEXT_PUBLIC_EXTENSION_ID` und `window.postMessage` (`type: "fwb:start_quest"`). Die Extension hört noch auf keins davon.
 
 ## Extension und Quest
 

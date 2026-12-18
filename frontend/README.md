@@ -2,29 +2,41 @@
 
 Die Webseite, auf der die Person fragt, den Guide mit Quellen bekommt und die Quest startet. Die Quest selbst läuft danach in der [Extension](../extension/README.md) neben der offiziellen Seite.
 
-> Noch kein Code. Tech-Stack-Vorschlag: Next.js + React + Tailwind. Entscheidung in `docs/decisions/` festhalten.
+Stack und Look: [docs/decisions/003-frontend-stack.md](../docs/decisions/003-frontend-stack.md). Next.js 16, React 19, Tailwind 4.
 
-## Aufgaben
+## Starten
 
-1. **Startseite**: Großes Eingabefeld ("What do you need to get done?") mit Beispielfragen, Text oder Sprache.
-2. **Guide**: Frage an den Retrieval-Agent (`POST /ask`, siehe [api-contracts.md](../docs/api-contracts.md)), Antwort mit Schritten, Preisen (mit Stand) und Quellen.
-3. **Quest-Karte**: Wenn `next_step.quest_available`, direkt unter dem Guide: Ziel-Link, Anzahl Levels, Button **"Start quest"**.
-4. **Übergabe**: Der Button öffnet die offizielle Seite in einem neuen Tab und gibt der Extension `use_case`, `language` und `chat_summary` mit.
-5. **Extension fehlt?** Hinweis mit Installationslink. Ohne Extension trotzdem den Link zur offiziellen Seite zeigen.
-6. **Hinweis vor der Freigabe**: Was Mazed sieht (nur den geteilten Tab) und was nicht.
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+```
 
-## Grundsätze
+Ohne Retrieval-Agent läuft ein eingebauter Mock (kennt nur die Vignette, sonst "keine verlässliche Quelle"). Für den echten Dienst `NEXT_PUBLIC_RETRIEVAL_AGENT_URL` in `frontend/.env.local` setzen (Next.js liest Env-Dateien aus `frontend/`, nicht aus dem Repo-Root).
 
-- Einfache Sprache, große Schrift, barrierefrei (Kontrast, Tastatur, Screenreader)
-- Mehrsprachig vorbereiten (mindestens Deutsch und Englisch). Mazed spricht in der Beta nur Englisch.
-- Spielerischer, eigener Look. Klar als unabhängiges Projekt erkennbar: kein Bundesadler, keine Kopie des Designs von oesterreich.gv.at oder ASFINAG.
+## Seiten
 
-## Geplante Struktur
+| Route | Inhalt |
+| --- | --- |
+| `/` | Zentrierter Chat. Leer: Titel, Eingabefeld, Beispielfragen. Danach: Antworten mit Quellen (Stand) und, wenn `next_step.quest_available`, eine Quest-Karte mit Roadmap (Fog of War), Witz-Level pro Journey und Button "Start quest" |
+
+## Struktur
 
 ```
 frontend/
-├── README.md
-├── app/             # Startseite, Guide
-├── components/      # Eingabe, Guide, Quellenliste, Quest-Karte
-└── lib/             # API-Client Retrieval-Agent, Übergabe an die Extension
+├── app/              # layout, Startseite
+├── components/       # Header, Footer, Chat, Composer, QuestCard, Pixel-Sprites
+└── lib/
+    ├── types.ts      # Typen aus docs/api-contracts.md
+    ├── retrieval.ts  # POST /ask + Mock (Vignette)
+    ├── extension.ts  # Übergabe an die Extension (use_case, language, chat_summary)
+    ├── quests.ts     # Anzeige-Daten der Quest-Karte pro use_case
+    └── i18n.ts       # Texte EN/DE
 ```
+
+## Grundsätze
+
+- Einfache Sprache, große Schrift, barrierefrei (Kontrast, Tastatur, Screenreader, `prefers-reduced-motion`)
+- Mehrsprachig: Englisch (Demo) und Deutsch
+- Spielerischer, eigener Look. Klar als unabhängiges Projekt erkennbar: kein Bundesadler, keine Kopie des Designs von oesterreich.gv.at oder ASFINAG.
+- Kein Account-Level. Level nur pro Journey, als Witz. Keine Timer, keine Strafen.
