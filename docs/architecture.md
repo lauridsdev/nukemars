@@ -46,7 +46,7 @@ Das System hat fünf Teile. Jeder Teil hat einen eigenen Ordner.
 
 ## Was schon läuft
 
-Der Worker mit Percept-1 und der Playground (`./scripts/demo.sh`, siehe [livekit-agent.md](livekit-agent.md)). Der Prompt ist noch der alte Reisepass-Guide und muss auf die Vignetten-Quest umgestellt werden.
+Der Worker mit Percept-1 und der Playground (`./scripts/demo.sh`, siehe [livekit-agent.md](livekit-agent.md)). Der Prompt ist die Vignetten-Quest. Ohne URL-Argument öffnet das Skript den ASFINAG-Shop.
 
 ## Offene Architekturfragen
 

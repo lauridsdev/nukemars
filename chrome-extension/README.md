@@ -1,6 +1,6 @@
 # Chrome Extension (f* with bureaucracy — Visual Guide & Cursor Control)
 
-Zeigt visuelle Hinweise (Seiten-Glow, Spotlight-Rahmen, animierter Pointer und Klick-Ripple) direkt auf dem geteilten Behörden-Tab und ermöglicht dem Agenten, Buttons/Links sichtbar anzuklicken, Formulare auszufüllen, zu scrollen und zu navigieren — immer live sichtbar über die Cursor-Animation.
+Zeigt visuelle Hinweise (Seiten-Glow, Spotlight-Rahmen, animierter Pointer, Klick-Ripple und den animierten Pixel-Wizard-Companion mit Sonnenbrille, 8-Bit-Sprechblase und Poke-Sprung) direkt auf dem geteilten Behörden-Tab und ermöglicht dem Agenten, Buttons/Links sichtbar anzuklicken, Formulare auszufüllen, zu scrollen und zu navigieren — immer live sichtbar über die Cursor- und Wizard-Animation.
 
 ## In Chrome laden (30 Sekunden)
 

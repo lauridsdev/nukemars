@@ -2,36 +2,52 @@
 
 Dec 18, 2026 · @Jakob
 
-Grundlage für die Demo-Quest: [`mazed-integration/flows/vignette.md`](../../mazed-integration/flows/vignette.md).
-
 ## Überblick
 
-Von der Fahrzeugwahl bis zum Bestellbutton sind es 6 Seiten, 7 Klicks zum Weiterkommen und 8 Pflichtangaben. Durchgespielt am 18.12.2026 im [ASFINAG-Mautshop](https://shop.asfinag.at/de/fahrzeugtypauswahl/) als Gast und Konsument:in, mit einer 10-Tages-Vignette für ein Auto (€ 12,80).
+Von der Startseite bis zum Bestellbutton sind es 8 Seiten, 9 Klicks zum Weiterkommen und 8 Pflichtangaben. Durchgespielt am 18.12.2026 im [ASFINAG-Mautshop](https://shop.asfinag.at/de/) als Gast und Konsument:in, mit einer 10-Tages-Vignette für ein Auto (€ 12,80).
 
 | Nr. | Seite | Fortschrittsleiste im Shop | Was man tut | Weiter mit |
 | --- | --- | --- | --- | --- |
-| 1 | Fahrzeugtypauswahl | keine | Auto oder Motorrad wählen | Auto (bis 3,5t) |
-| 2 | Produktauswahl | keine | Gültigkeitsdauer wählen | Warenkorb-Symbol beim Produkt |
-| 2a | Popup: im Warenkorb abgelegt | keine | Hinweis auf Streckenmaut lesen | Zum Warenkorb |
-| 3 | Warenkorb | keine | Produkt und Summe prüfen | Jetzt konfigurieren und bestellen |
-| 4 | Konfiguration | 1 von 5 | Land, Kennzeichen, Startdatum | Weiter |
-| 4a | Popup: Kennzeichen prüfen | 1 von 5 | Nur bei untypischem Kennzeichen: Eingabe bestätigen | Weiter |
-| 5 | Zahlungsinformation | 2 von 5 | E-Mail und Zahlungsmittel | Weiter |
-| 6 | Bestellübersicht | 3 von 5 | Nutzungsbedingungen akzeptieren | Zahlungspflichtig bestellen |
-| 7 | Nicht geöffnet | 4 und 5 von 5 | Vermutlich Zahlung und Bestätigung | offen |
+| 1 | Startseite | keine | Kauf starten | Jetzt kaufen |
+| 2 | Mautprodukte | keine | Produktart wählen | Digitale Vignette |
+| 3 | Fahrzeugtypauswahl | keine | Auto oder Motorrad wählen | Auto (bis 3,5t) |
+| 4 | Produktauswahl | keine | Gültigkeitsdauer wählen | Warenkorb-Symbol beim Produkt |
+| 4a | Popup: im Warenkorb abgelegt | keine | Hinweis auf Streckenmaut lesen | Zum Warenkorb |
+| 5 | Warenkorb | keine | Produkt und Summe prüfen | Jetzt konfigurieren und bestellen |
+| 6 | Konfiguration | 1 von 5 | Land, Kennzeichen, Startdatum | Weiter |
+| 6a | Popup: Kennzeichen prüfen | 1 von 5 | Nur bei untypischem Kennzeichen: Eingabe bestätigen | Weiter |
+| 7 | Zahlungsinformation | 2 von 5 | E-Mail und Zahlungsmittel | Weiter |
+| 8 | Bestellübersicht | 3 von 5 | Nutzungsbedingungen akzeptieren | Zahlungspflichtig bestellen |
+| 9 | Nicht geöffnet | 4 und 5 von 5 | Vermutlich Zahlung und Bestätigung | offen |
 
 Der Durchlauf endete vor „Zahlungspflichtig bestellen“. Es wurde nichts bestellt oder bezahlt, die Schritte 4 und 5 der Leiste sind daher nicht dokumentiert.
 
 ## Schritte im Detail
 
-### 1. Fahrzeugtypauswahl
+### 1. Startseite
 
-- **URL:** `https://shop.asfinag.at/de/fahrzeugtypauswahl/`
+- **URL:** `https://shop.asfinag.at/de/`
+- **Überschrift:** Mautshop. Digital. Sicher. Einfach.
+- **Buttons im Hauptbereich:** Mautplaner, Jetzt kaufen
+- **Weitere Inhalte:** Vignette & Maut Österreich, Vignette verschenken (Weihnachtsdesign), Gültigkeit abfragen, Kennzeichen-Änderung
+- **Testeingabe:** Jetzt kaufen
+
+### 2. Mautprodukte
+
+- **URL:** `https://shop.asfinag.at/de/maut-produkte/`
+- **Überschriften:** Mautprodukte Österreich, Mautprodukte Slowenien
+- **Auswahl:** Digitale Vignette (Autobahnen und Schnellstraßen), Digitale Streckenmaut (bestimmte Abschnitte), E-Vignette für Slowenien
+- **Hilfe:** Der Mautplaner nennt nach Eingabe der Route die nötigen Produkte
+- **Testeingabe:** Digitale Vignette
+
+### 3. Fahrzeugtypauswahl
+
+- **URL:** `https://shop.asfinag.at/de/fahrzeugtypauswahl/?source=Vignette`
 - **Überschrift:** Bitte wählen Sie Ihr Fahrzeug
 - **Auswahl:** zwei Kacheln, Auto (bis 3,5t) und Motorrad
 - **Testeingabe:** Auto
 
-### 2. Produktauswahl
+### 4. Produktauswahl
 
 - **URL:** `https://shop.asfinag.at/de/maut-produkte/digitale-vignette/?type=car`
 - **Überschrift:** Digitale Vignette
@@ -48,20 +64,20 @@ Der Durchlauf endete vor „Zahlungspflichtig bestellen“. Es wurde nichts best
 
 Der spätere Gültigkeitsbeginn für Konsument:innen kommt vom Rücktrittsrecht beim Online-Kauf. Der Hinweis dazu steht nur im Menü.
 
-### 2a. Popup „Produkt erfolgreich im Warenkorb abgelegt“
+### 4a. Popup „Produkt erfolgreich im Warenkorb abgelegt“
 
 - **URL:** bleibt auf der Produktauswahl
 - **Inhalt:** Produkt, Preis, Löschen-Symbol und ein Hinweis, dass auf sechs Abschnitten zusätzlich Streckenmaut anfällt
 - **Buttons:** Weiter einkaufen, Zum Warenkorb
 
-### 3. Warenkorb
+### 5. Warenkorb
 
 - **URL:** `https://shop.asfinag.at/de/produktkauf/warenkorb/`
 - **Überschrift:** Ihr Warenkorb
 - **Inhalt:** Produkt, Gesamtsumme inkl. USt., Kundentyp; keine neue Eingabe nötig
 - **Button:** Jetzt konfigurieren und bestellen
 
-### 4. Konfiguration (Schritt 1 von 5)
+### 6. Konfiguration (Schritt 1 von 5)
 
 - **URL:** `https://shop.asfinag.at/de/produktkauf/produktkonfiguration/`
 - **Buttons:** Zurück, Weiter
@@ -80,14 +96,14 @@ Beobachtete Fehlermeldungen bei der Eingabe `WTEST1` ohne Bindestrich:
 - Am ersten Feld: Das Kennzeichen entspricht nicht den Vorgaben.
 - Am zweiten Feld: Die Kennzeichen stimmen nicht überein, obwohl beide Eingaben gleich waren.
 
-### 4a. Popup „ACHTUNG: Kennzeichen prüfen“
+### 6a. Popup „ACHTUNG: Kennzeichen prüfen“
 
 - **URL:** `https://shop.asfinag.at/de/produktkauf/produktkonfiguration/Submit/`
 - **Auslöser:** Der Shop hält das Kennzeichen für ungültig, hier W-TEST1
 - **Eingabe:** Checkbox, dass die Eingabe stimmt und der Kauf weitergehen soll
 - **Buttons:** Kennzeichen bearbeiten, Weiter
 
-### 5. Zahlungsinformation (Schritt 2 von 5)
+### 7. Zahlungsinformation (Schritt 2 von 5)
 
 - **URL:** `https://shop.asfinag.at/de/produktkauf/produktkonfiguration/zahlungsinformation/`
 - **Buttons:** Zurück, Weiter
@@ -103,7 +119,7 @@ Beobachtete Fehlermeldungen bei der Eingabe `WTEST1` ohne Bindestrich:
 
 Kartendaten werden auf dieser Seite noch nicht abgefragt.
 
-### 6. Bestellübersicht (Schritt 3 von 5)
+### 8. Bestellübersicht (Schritt 3 von 5)
 
 - **URL:** `https://shop.asfinag.at/de/produktkauf/produktkonfiguration/bestellubersicht/`
 - **Inhalt:** Produkt, Preis, Gültigkeitszeitraum, Kennzeichen, Gesamtsumme € 12,80
@@ -118,8 +134,8 @@ Das größte Potenzial liegt beim Kennzeichen: Es braucht die meisten Eingaben u
 | Wo | Beobachtung | Idee |
 | --- | --- | --- |
 | Kennzeichen | Doppelt tippen, Bindestrich nötig, irreführende zweite Fehlermeldung | Foto der Nummerntafel statt Tippen; die Tafel-Vorschau groß und animiert zeigen |
-| Produktauswahl | Man wählt Produkte, nicht die eigene Reise | Frage „Wann fährst du wohin?“ und daraus die passende Vignette vorschlagen |
+| Produktauswahl | Man wählt Produkte, nicht die eigene Reise; der Mautplaner fragt die Route ab, ist aber ein eigener Weg neben dem Kauf | Frage „Wann fährst du wohin?“ und daraus die passende Vignette vorschlagen |
 | Startdatum | Datum und Rücktrittsrecht hängen zusammen, das merkt man erst beim Ausfüllen | Reisedatum zuerst fragen und die Folge in einem Satz erklären |
 | Popup und Warenkorb | Zwei Zwischenstopps ohne neue Eingabe | Beide weglassen und direkt zur Konfiguration |
-| Fortschrittsleiste | Startet erst auf der vierten Seite, zeigt nur Zahlen | Fortschritt als Autobahnfahrt, jede Angabe ist eine Ausfahrt |
+| Fortschrittsleiste | Startet erst auf der sechsten Seite, zeigt nur Zahlen | Fortschritt als Autobahnfahrt, jede Angabe ist eine Ausfahrt |
 | E-Mail | Ebenfalls doppelt einzugeben | Einmal eingeben und auf Tippfehler prüfen |

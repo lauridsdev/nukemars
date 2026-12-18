@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import logging
 import os
+import time
+from collections.abc import AsyncIterator
 from typing import Any
 
 import aiohttp
@@ -15,12 +19,33 @@ from nukemars_agent.overlay_bridge import (
     OverlayAction,
     OverlayCommand,
     ScrollDirection,
+    UserPageEvent,
+    parse_user_event,
 )
 
 logger = logging.getLogger("nukemars.overlay_tools")
 
 DEFAULT_BRIDGE_URL = f"http://{DEFAULT_BRIDGE_HOST}:{DEFAULT_BRIDGE_PORT}"
 DEFAULT_REQUEST_TIMEOUT_SECONDS = 3.0
+# Percept often calls clear_highlights in the same breath as highlight_element.
+# The clear used to land a few milliseconds later and wipe the pointer.
+_POINT_COMMANDS = frozenset({"highlight", "click", "fill"})
+_CLEAR_HOLD_SECONDS = 2.0
+# Binding order / payment buttons may never be clicked by the agent, even if asked.
+_BLOCKED_CLICK_FRAGMENTS = (
+    "zahlungspflichtig",
+    "kostenpflichtig",
+    "verbindlich bestellen",
+    "jetzt bezahlen",
+    "pay now",
+    "place order",
+    "complete purchase",
+)
+
+
+def _is_blocked_binding_click(label: str) -> bool:
+    normalized = " ".join(label.lower().split())
+    return any(fragment in normalized for fragment in _BLOCKED_CLICK_FRAGMENTS)
 
 
 class OverlayClient:
@@ -33,10 +58,41 @@ class OverlayClient:
         timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
     ) -> None:
         resolved = base_url or os.environ.get("OVERLAY_BRIDGE_URL") or DEFAULT_BRIDGE_URL
-        self._command_url = f"{resolved.rstrip('/')}/command"
+        self._base_url = resolved.rstrip("/")
+        self._command_url = f"{self._base_url}/command"
         self._timeout = aiohttp.ClientTimeout(total=timeout_seconds)
+        self._stopped = asyncio.Event()
+        self._send_lock = asyncio.Lock()
+        self._last_point_at = 0.0
+        self._clear_hold_seconds = _CLEAR_HOLD_SECONDS
 
     async def send_command(self, command: OverlayCommand) -> dict[str, Any]:
+        async with self._send_lock:
+            pointed_recently = (
+                command.type == "clear"
+                and self._last_point_at > 0
+                and time.monotonic() - self._last_point_at < self._clear_hold_seconds
+            )
+            if pointed_recently:
+                logger.info(
+                    "Kept the highlight up; a clear arrived while the pointer was still needed"
+                )
+                return {"delivered": True, "ack": {"found": True, "kept": True}}
+            result = await self._post_command(command)
+            ack = result.get("ack")
+            pointed = (
+                command.type in _POINT_COMMANDS
+                and result.get("delivered") is True
+                and isinstance(ack, dict)
+                and ack.get("found") is True
+            )
+            if pointed:
+                self._last_point_at = time.monotonic()
+            elif command.type == "clear" and result.get("delivered") is True:
+                self._last_point_at = 0.0
+            return result
+
+    async def _post_command(self, command: OverlayCommand) -> dict[str, Any]:
         try:
             async with aiohttp.ClientSession(timeout=self._timeout) as session:
                 async with session.post(
@@ -51,6 +107,46 @@ class OverlayClient:
         except (aiohttp.ClientError, TimeoutError, OSError) as exc:
             logger.debug("Overlay bridge unavailable: %s", exc)
             return {"delivered": False, "reason": "bridge_unreachable"}
+
+    def close(self) -> None:
+        """Stop listening for clicks. Command posts still work."""
+        self._stopped.set()
+
+    def _events_ws_url(self) -> str:
+        if self._base_url.startswith("https://"):
+            return "wss://" + self._base_url.removeprefix("https://") + "/events"
+        return "ws://" + self._base_url.removeprefix("http://") + "/events"
+
+    async def iter_user_events(self) -> AsyncIterator[UserPageEvent]:
+        """Yield click and navigation events until close()."""
+        while not self._stopped.is_set():
+            try:
+                async with aiohttp.ClientSession() as session:
+                    async with session.ws_connect(self._events_ws_url()) as ws:
+                        async for msg in ws:
+                            if self._stopped.is_set():
+                                return
+                            if msg.type != aiohttp.WSMsgType.TEXT:
+                                continue
+                            try:
+                                data = json.loads(msg.data)
+                            except json.JSONDecodeError:
+                                continue
+                            if not isinstance(data, dict):
+                                continue
+                            event = parse_user_event(data)
+                            if event is not None:
+                                yield event
+            except asyncio.CancelledError:
+                raise
+            except (aiohttp.ClientError, TimeoutError, OSError) as exc:
+                logger.debug("Overlay event stream unavailable: %s", exc)
+            if self._stopped.is_set():
+                return
+            try:
+                await asyncio.wait_for(self._stopped.wait(), timeout=1.0)
+            except TimeoutError:
+                continue
 
 
 def _format_not_found(label: str, ack: dict[str, Any]) -> str:
@@ -114,17 +210,23 @@ def build_overlay_tools(client: OverlayClient | None = None) -> list[Any]:
     async def click_element(label: str, hint: str = "") -> str:
         """Move the visible animated cursor to a button, link, checkbox, or tab and click it.
 
-        Use this whenever you want to directly click a visible control on the shared page
-        for the user. Always pass the exact visible text label of the control.
+        Only call this when the user explicitly asks you to click a control for them
+        (for example "click it for me" or "press that for me") after the choice is
+        clear or already highlighted. Never click binding order or payment buttons.
 
         Args:
             label: The exact visible text label, aria-label, or title of the control to click.
             hint: Optional short English status shown next to the cursor
-                (for example 'Opening passport').
+                (for example 'Opening Digital Vignette').
         """
         cleaned_label = label.strip()
         if not cleaned_label:
             return "Provide the visible text label of the control to click."
+        if _is_blocked_binding_click(cleaned_label):
+            return (
+                f"Refused to click '{cleaned_label}': binding order and payment "
+                "buttons must always be clicked by the person, never by the agent."
+            )
 
         result = await overlay_client.send_command(
             OverlayCommand(
@@ -214,7 +316,8 @@ def build_overlay_tools(client: OverlayClient | None = None) -> list[Any]:
         """Visually highlight a button, link, input, or section without clicking it.
 
         Use this when you only want to point something out for the user to inspect or
-        handle themselves.
+        handle themselves. A new highlight replaces the previous pointer. Do not call
+        clear_highlights in the same step.
 
         Args:
             label: The exact visible text label or placeholder of the control on screen.
@@ -238,10 +341,21 @@ def build_overlay_tools(client: OverlayClient | None = None) -> list[Any]:
 
     @function_tool
     async def clear_highlights() -> str:
-        """Remove active visual highlights from the user's shared browser tab."""
+        """Remove the pointer only after this quest step is finished.
+
+        Do not call this together with highlight_element. A new highlight already
+        replaces the previous pointer, and clearing in the same step removes the
+        animation before the person can see it.
+        """
         result = await overlay_client.send_command(OverlayCommand(type="clear"))
         if not result.get("delivered"):
             return "Overlay extension is not connected."
+        ack = result.get("ack")
+        if isinstance(ack, dict) and ack.get("kept") is True:
+            return (
+                "The pointer stays on the control. "
+                "Leave it there until the person clicks."
+            )
         return "Cleared visual highlights on the shared tab."
 
     @function_tool

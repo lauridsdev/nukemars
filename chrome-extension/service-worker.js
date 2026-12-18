@@ -5,10 +5,9 @@
  * DOM match acknowledgments back to the bridge.
  */
 
+const BRIDGE_HTTP_URL = "http://127.0.0.1:8765";
 const BRIDGE_WS_URL = "ws://127.0.0.1:8765/ws";
 const PLAYGROUND_ORIGIN = "http://127.0.0.1:3000";
-const PLAYGROUND_AUTO_URL =
-  `${PLAYGROUND_ORIGIN}/#agent=nukemars&autoconnect=1&mic=1&screen=1&audio=1&video=1&chat=1`;
 const RECONNECT_ALARM = "nukemars-bridge-reconnect";
 const KEEPALIVE_INTERVAL_MS = 20000;
 const STORAGE_KEYS = {
@@ -35,6 +34,23 @@ function isPlaygroundUrl(url) {
   } catch {
     return false;
   }
+}
+
+function isFrontendUrl(url) {
+  if (!isWebUrl(url)) return false;
+  try {
+    const parsed = new URL(url);
+    return (
+      (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost") &&
+      parsed.port === "3001"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isLocalAppUrl(url) {
+  return isPlaygroundUrl(url) || isFrontendUrl(url);
 }
 
 async function getSessionState() {
@@ -93,7 +109,7 @@ async function findTargetTab() {
   }
 
   const allTabs = await chrome.tabs.query({});
-  const candidateTabs = allTabs.filter((tab) => isWebUrl(tab.url) && !isPlaygroundUrl(tab.url));
+  const candidateTabs = allTabs.filter((tab) => isWebUrl(tab.url) && !isLocalAppUrl(tab.url));
   if (candidateTabs.length === 0) {
     return null;
   }
@@ -204,6 +220,7 @@ function connectBridge() {
     socket = ws;
 
     ws.addEventListener("open", async () => {
+      await rememberOpenPages();
       stopKeepalive();
       keepaliveTimer = setInterval(() => {
         if (socket && socket.readyState === WebSocket.OPEN) {
@@ -273,17 +290,95 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   }
 });
 
+const seenPagePaths = new Map();
+
+function pagePath(url) {
+  if (!isWebUrl(url) || isLocalAppUrl(url)) return "";
+  try {
+    const path = new URL(url).pathname;
+    if (!path.startsWith("/") || path.includes("?") || path.includes("#")) return "";
+    return path.slice(0, 200);
+  } catch {
+    return "";
+  }
+}
+
+function sendUserEvent(event) {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return;
+  try {
+    socket.send(JSON.stringify({ type: "user_event", ...event }));
+  } catch {
+    // The bridge reconnects on the alarm. This click is not retried.
+  }
+}
+
+async function rememberOpenPages() {
+  // The shop is already open when this worker starts. Record that path so the
+  // next navigation is a change, not the first sight of the tab.
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    if (typeof tab.id !== "number" || typeof tab.url !== "string") continue;
+    const path = pagePath(tab.url);
+    if (!path || seenPagePaths.has(tab.id)) continue;
+    seenPagePaths.set(tab.id, path);
+  }
+}
+
+function notePage(tabId, url) {
+  const path = pagePath(url);
+  if (!path) return;
+  const previous = seenPagePaths.get(tabId);
+  seenPagePaths.set(tabId, path);
+  // The first path is the page already open. Only a later change means they moved on.
+  if (previous === undefined || previous === path) return;
+  sendUserEvent({ kind: "page", label: "", path });
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!message || typeof message !== "object") return false;
+  if (message.type === "get_guide_state") {
+    getSessionState()
+      .then(({ guideActive, pinnedTabId }) => {
+        const tabId = sender.tab && typeof sender.tab.id === "number" ? sender.tab.id : null;
+        const tabAllowed = pinnedTabId === null || (tabId !== null && pinnedTabId === tabId);
+        sendResponse({
+          active: Boolean(guideActive && tabAllowed),
+          guide_label: "f* with bureaucracy",
+        });
+      })
+      .catch(() => sendResponse({ active: false }));
+    return true;
+  }
+  if (message.type === "start_quest") {
+    void handleStartQuest(typeof message.target_url === "string" ? message.target_url : "");
+    return false;
+  }
+  if (message.type !== "user_clicked") return false;
+  const label = typeof message.label === "string" ? message.label.trim().slice(0, 80) : "";
+  if (!label) return false;
+  const path = sender.tab && sender.tab.url ? pagePath(sender.tab.url) : "";
+  sendUserEvent({ kind: "clicked", label, path });
+  return false;
+});
+
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const { pinnedTabId } = await getSessionState();
   if (pinnedTabId === tabId) {
     await setSessionState({ [STORAGE_KEYS.PINNED_TAB_ID]: null });
     await updateBadge();
   }
+  seenPagePaths.delete(tabId);
 });
 
 // Keep the active border glow visible across page navigations on the guided tab.
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  if (changeInfo.status !== "complete" || !isWebUrl(tab.url) || isPlaygroundUrl(tab.url)) {
+  // Emit page changes only once the tab is complete so the new page is rendered
+  // and content.js is ready when the agent reacts. SPA pushState updates arrive
+  // with changeInfo.url while tab.status is already "complete".
+  if (tab && tab.status === "complete" && (changeInfo.status === "complete" || typeof changeInfo.url === "string")) {
+    notePage(tabId, changeInfo.url || tab.url);
+  }
+  if (changeInfo.status !== "complete" || !isWebUrl(tab.url) || isLocalAppUrl(tab.url)) {
     return;
   }
   const { pinnedTabId, guideActive } = await getSessionState();
@@ -304,11 +399,80 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   }
 });
 
+async function fetchAgentName() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 800);
+  try {
+    const resp = await fetch(`${BRIDGE_HTTP_URL}/config`, { signal: controller.signal });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data && typeof data.agent_name === "string" && data.agent_name.trim()) {
+        return data.agent_name.trim();
+      }
+    }
+  } catch {
+    // Fall back to the default dispatch name when the bridge is unreachable.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return "nukemars";
+}
+
+async function playgroundAutoUrl() {
+  const agentName = encodeURIComponent(await fetchAgentName());
+  return `${PLAYGROUND_ORIGIN}/#agent=${agentName}&autoconnect=1&mic=1&screen=1&audio=1&video=1&chat=1`;
+}
+
+async function waitForQuestTab(targetUrl) {
+  let targetHost = "";
+  try {
+    targetHost = new URL(targetUrl).hostname.toLowerCase();
+  } catch {
+    targetHost = "";
+  }
+  for (let attempt = 0; attempt < 15; attempt += 1) {
+    const tabs = await chrome.tabs.query({});
+    const match = tabs.find((tab) => {
+      if (!isWebUrl(tab.url) || isLocalAppUrl(tab.url)) return false;
+      if (!targetHost) return true;
+      try {
+        return new URL(tab.url).hostname.toLowerCase() === targetHost;
+      } catch {
+        return false;
+      }
+    });
+    if (match && typeof match.id === "number") {
+      // Wait until the shop tab has its title so Chrome's auto-share switch matches it.
+      const hasTitle = typeof match.title === "string" && match.title.trim().length > 0 && !match.title.startsWith("http");
+      if (match.status === "complete" || (hasTitle && attempt >= 4)) {
+        return match;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return null;
+}
+
+async function handleStartQuest(targetUrl) {
+  connectBridge();
+  const questTab = await waitForQuestTab(targetUrl);
+  if (questTab && typeof questTab.id === "number") {
+    await setSessionState({ [STORAGE_KEYS.PINNED_TAB_ID]: questTab.id });
+    const path = pagePath(questTab.url);
+    if (path) {
+      seenPagePaths.set(questTab.id, path);
+    }
+    await updateBadge();
+  }
+  await ensurePlaygroundOpen();
+}
+
 async function ensurePlaygroundOpen() {
+  const targetUrl = await playgroundAutoUrl();
   const allTabs = await chrome.tabs.query({});
   const existing = allTabs.find((t) => isPlaygroundUrl(t.url));
   if (existing && typeof existing.id === "number") {
-    await chrome.tabs.update(existing.id, { active: true });
+    await chrome.tabs.update(existing.id, { url: targetUrl, active: true });
     return;
   }
 
@@ -321,7 +485,7 @@ async function ensurePlaygroundOpen() {
       signal: controller.signal,
     });
     if (resp.ok || resp.status < 500) {
-      await chrome.tabs.create({ url: PLAYGROUND_AUTO_URL, active: true });
+      await chrome.tabs.create({ url: targetUrl, active: true });
     }
   } catch {
     // Playground is not running locally; keep the pinned tab focused.
@@ -373,4 +537,5 @@ chrome.action.onClicked.addListener(async (tab) => {
 // Connect immediately when the service worker wakes up.
 scheduleReconnectWatchdog();
 connectBridge();
+rememberOpenPages();
 updateBadge();

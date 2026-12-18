@@ -105,6 +105,7 @@ export function NextStepCard({
             use_case: useCase,
             language,
             chat_summary: chatSummary,
+            target_url: step.target_url,
           });
           setExtensionMissing(!delivered);
         }}
