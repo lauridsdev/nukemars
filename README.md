@@ -10,7 +10,8 @@ Mehr dazu: [docs/vision.md](docs/vision.md)
 | --- | --- |
 | [`frontend/`](frontend/README.md) | Chat-Oberfläche, Antworten mit Quellen, Start der Mazed-Begleitung |
 | [`retrieval-agent/`](retrieval-agent/README.md) | Sucht in österreichischen Behördenquellen und antwortet mit Quellen |
-| [`mazed-integration/`](mazed-integration/README.md) | Konfiguration des Mazed-Agents und Abläufe pro Amtsweg |
+| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1 (Sprache und Bildschirm) |
+| [`mazed-integration/`](mazed-integration/README.md) | Abläufe pro Amtsweg, die der LiveKit-Agent nutzt |
 | [`docs/`](docs/) | Vision, Architektur, Schnittstellen, Recherche, offene Fragen |
 
 ## Dokumentation

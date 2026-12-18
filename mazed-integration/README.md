@@ -2,7 +2,9 @@
 
 Der Mazed-Agent begleitet die Person live durch den Amtsweg. Er sieht über Bildschirmfreigabe die offizielle Webseite, spricht mit der Person und sagt ihr, wo sie klicken und was sie eintragen soll.
 
-> Noch keine Konfiguration. Die Mazed-Doku ist noch nicht veröffentlicht. Bekanntes und offene Punkte stehen in [research/mazed.md](../docs/research/mazed.md).
+Der laufende Agent steht in [`livekit-agent/`](../livekit-agent/README.md). Mazed Percept-1 ist dort das Sprach- und Sichtmodell in einem LiveKit-Raum. Eine Mazed Agent-ID, Workspace-ID oder Replication gibt es in dieser API nicht. Percept-1 spricht in der Beta nur Englisch.
+
+Bekanntes und offene Punkte stehen in [research/mazed.md](../docs/research/mazed.md).
 
 ## Aufgaben
 

@@ -45,6 +45,6 @@ Die Verträge zwischen den Teilen stehen in [api-contracts.md](api-contracts.md)
 
 ## Offene Architekturfragen
 
-Siehe [open-questions.md](open-questions.md). Die größte Unbekannte ist, wie Mazed technisch in eine Webseite eingebunden wird und wie die Bildschirmfreigabe abläuft, weil die Mazed-Doku noch nicht veröffentlicht ist.
+Siehe [open-questions.md](open-questions.md). Die Einbindung ist ein LiveKit-Raum: der Worker in [`livekit-agent/`](../livekit-agent/README.md) nutzt Mazed Percept-1, die Person teilt einen Browser-Tab. Offen ist noch, wie das Frontend den Use-Case-Kontext an den Job übergibt.
 
 Entscheidungen halten wir kurz in [`decisions/`](decisions/) fest (eine Datei pro Entscheidung, z. B. `001-tech-stack.md`).

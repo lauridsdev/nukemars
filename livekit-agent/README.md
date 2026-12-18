@@ -1,0 +1,37 @@
+# LiveKit agent
+
+The voice and screen guide. It joins a LiveKit room and uses Mazed Percept-1 as its realtime model. Percept-1 hears the person, sees a shared browser tab, and speaks. Tools, if we add them later, run in this process.
+
+Percept-1 is in private beta and speaks **English only**.
+
+## What you need
+
+The repository root `.env` already has the four values this process reads:
+
+- `MAZED_API_KEY`
+- `LIVEKIT_URL`
+- `LIVEKIT_API_KEY`
+- `LIVEKIT_API_SECRET`
+
+Percept-1 does not use a Mazed agent id, workspace id, or replication setting. The dispatch name of this worker is `nukemars`.
+
+## Run
+
+```bash
+cd livekit-agent
+uv sync
+uv run agent.py dev
+```
+
+Then open the LiveKit Cloud agent console for the `nukemars` project, or any LiveKit frontend pointed at `LIVEKIT_URL`, and join a room. Ask to share **one browser tab** (the official site), not the whole screen.
+
+`uv run agent.py console` will not work. Percept-1 has to join a real room, and `LIVEKIT_URL` has to be reachable from the internet. The LiveKit Cloud URL in `.env` is.
+
+## Checks
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ty check
+uv run bandit -r nukemars_agent agent.py -q
+```

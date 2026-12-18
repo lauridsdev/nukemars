@@ -1,0 +1,32 @@
+[project]
+name = "nukemars-livekit-agent"
+version = "0.1.0"
+description = "LiveKit agent that guides passport appointments with Mazed Percept-1"
+requires-python = ">=3.12"
+dependencies = [
+    "livekit-agents~=1.8",
+    "livekit-plugins-mazed",
+    "python-dotenv>=1.0",
+]
+
+[tool.uv.sources]
+livekit-plugins-mazed = { url = "https://percept.mazed.ai/downloads/livekit_plugins_mazed-0.1.0-py3-none-any.whl" }
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

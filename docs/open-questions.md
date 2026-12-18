@@ -4,12 +4,12 @@ Bitte Antworten direkt hier eintragen oder als Entscheidung nach `decisions/` ü
 
 ## Mazed
 
-- [ ] Wie binden wir Mazed ins Frontend ein (Widget, iFrame, SDK, Link)?
-- [ ] Wie startet die Bildschirmfreigabe, und sieht der Agent einen anderen Browser-Tab (die offizielle Seite)?
-- [ ] Können wir beim Start Variablen mitgeben (`use_case`, `target_url`, `language`)?
-- [ ] Können Native Actions unseren Retrieval-Agent per HTTP aufrufen? Braucht das eine öffentliche URL (Tunnel für die Demo)?
-- [ ] Welche Sprachen unterstützt die Sprachausgabe? Deutsch mit österreichischem Akzent?
-- [ ] Welches LLM läuft hinter dem Mazed-Agent, und können wir es wählen?
+- [x] Wie binden wir Mazed ins Frontend ein? Als LiveKit-Teilnehmer. Der Worker in `livekit-agent/` tritt dem Raum bei. Das Frontend joint denselben Raum über `NEXT_PUBLIC_LIVEKIT_URL`. Kein Mazed-Widget.
+- [x] Wie startet die Bildschirmfreigabe? Die Person veröffentlicht eine Screen-Share-Spur (ein Browser-Tab). Percept-1 abonniert sie selbst. Am Worker muss `video_input` nicht eingeschaltet werden.
+- [ ] Können wir beim Start Variablen mitgeben (`use_case`, `target_url`, `language`)? Ja, als Instructions, Keyterms oder Chat-Kontext im Worker. Noch nicht vom Frontend an den Job übergeben.
+- [ ] Können wir den Retrieval-Agent aufrufen? Ja, als `@function_tool` im Worker. Der Aufruf läuft in unserem Prozess, Mazed ruft unsere URL nicht auf. Der Tool-Code fehlt noch.
+- [x] Welche Sprachen? In der Percept-1-Beta nur Englisch, auch wenn die Instructions etwas anderes verlangen.
+- [x] Welches Modell? Percept-1. Kein wählbares externes LLM. Stimmen in der Beta: `sophie` und `derek`.
 
 ## Retrieval-Agent
 
