@@ -1,0 +1,31 @@
+# Mazed-Integration
+
+Der Mazed-Agent begleitet die Person live durch den Amtsweg. Er sieht über Bildschirmfreigabe die offizielle Webseite, spricht mit der Person und sagt ihr, wo sie klicken und was sie eintragen soll.
+
+> Noch keine Konfiguration. Die Mazed-Doku ist noch nicht veröffentlicht. Bekanntes und offene Punkte stehen in [research/mazed.md](../docs/research/mazed.md).
+
+## Aufgaben
+
+1. **Agent anlegen** im Mazed Agent Canvas: Persönlichkeit, Begrüßung, Sprache, Verhalten.
+2. **Abläufe pro Use Case**: Für jeden Amtsweg ein Gesprächsablauf, der zur Use-Case-Beschreibung in `flows/` passt.
+3. **Wissen anbinden**: Entweder die Use-Case-Beschreibungen als Mazed-Wissensbasis hochladen, oder per Native Action den Retrieval-Agent aufrufen. Beides testen.
+4. **Einbindung ins Frontend**: Mit dem Frontend-Team klären, wie die Session startet und wie Kontext übergeben wird.
+5. **Leitplanken**: Der Agent liest keine sensiblen Daten vor, fragt nicht nach Passwörtern oder Ausweisnummern und klickt nichts selbst.
+
+## Verhalten des Agents (Entwurf)
+
+- Kurze Anweisungen, ein Schritt nach dem anderen
+- Beschreibt Elemente so, wie sie auf dem Bildschirm aussehen ("der blaue Button unten rechts")
+- Erkennt, wenn die Person auf der falschen Seite ist, und führt zurück
+- Bei Unsicherheit: auf die offizielle Seite oder Hotline verweisen
+
+## Struktur
+
+```
+mazed-integration/
+├── README.md        # diese Datei
+├── agent-config/    # Export/Beschreibung der Agent-Einstellungen, System-Prompt, Begrüßung
+└── flows/           # Ein Dokument pro Use Case (z. B. reisepass.md), genutzt von Mazed und Retrieval-Agent
+```
+
+Format der Use-Case-Dokumente: siehe Abschnitt 4 in [api-contracts.md](../docs/api-contracts.md).

@@ -1,5 +1,27 @@
 # nukemars
 
+Hackathon-Projekt: ein KI-Agent für Amtswege in Österreich, inspiriert von America.gov. Unser Twist: Mit [Mazed](https://www.mazed.ai/) sieht der Agent per Bildschirmfreigabe die offizielle Behörden-Seite und führt die Person live Schritt für Schritt durch den Amtsweg.
+
+Mehr dazu: [docs/vision.md](docs/vision.md)
+
+## Aufbau
+
+| Ordner | Inhalt |
+| --- | --- |
+| [`frontend/`](frontend/README.md) | Chat-Oberfläche, Antworten mit Quellen, Start der Mazed-Begleitung |
+| [`retrieval-agent/`](retrieval-agent/README.md) | Sucht in österreichischen Behördenquellen und antwortet mit Quellen |
+| [`mazed-integration/`](mazed-integration/README.md) | Konfiguration des Mazed-Agents und Abläufe pro Amtsweg |
+| [`docs/`](docs/) | Vision, Architektur, Schnittstellen, Recherche, offene Fragen |
+
+## Dokumentation
+
+- [Vision](docs/vision.md): Idee, Vorbild, Abgrenzung, Demo-Ziel
+- [Architektur](docs/architecture.md): Die drei Teile und wie sie zusammenspielen
+- [Schnittstellen](docs/api-contracts.md): Datenformate zwischen den Teilen
+- [Nutzerabläufe](docs/user-flows.md): Demo-Ablauf Reisepass und weitere Kandidaten
+- [Offene Fragen](docs/open-questions.md): Was wir noch klären müssen
+- Recherche: [America.gov](docs/research/america-gov.md), [Mazed](docs/research/mazed.md)
+
 ## Cursor Agent Skills
 
 Shared project skills live in `.cursor/skills/` and are automatically discovered by Cursor IDE when you open this repository. Invoke any skill explicitly in Agent chat with `/<skill-name>`:
