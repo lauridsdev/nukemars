@@ -1,37 +1,70 @@
-# Nutzerabläufe
+# Nutzerablauf der Demo: Vignetten-Quest
 
-## Demo-Use-Case: Reisepass
+Konzept: [gamification.md](gamification.md). Grundlage ist der echte Durchlauf durch den ASFINAG-Mautshop am 18.12.2026: [research/vignette-shop-durchlauf.md](research/vignette-shop-durchlauf.md). Die Level-Definition steht in [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md).
 
-> **Achtung, fachlich prüfen:** Ein österreichischer Reisepass kann nicht vollständig online beantragt werden. Für Fingerabdrücke und Unterschrift muss man persönlich zur Passbehörde (Bezirkshauptmannschaft, Magistrat oder in Wien das Bezirksamt). Online gehen Informationen, Terminbuchung bei vielen Behörden und Dienste mit ID Austria auf oesterreich.gv.at. Für die Demo müssen wir genau festlegen, welcher Teil online passiert. Alle Fakten hier vor der Demo mit den offiziellen Quellen abgleichen.
+> Percept-1 spricht in der Beta nur Englisch. Die Demo läuft deshalb auf Englisch. Der Shop selbst ist auf Deutsch; Mazed erklärt die deutschen Begriffe.
 
-### Ablauf
+## Die Story
 
-1. **Einstieg**: Die Person öffnet unsere Seite und schreibt: "Mein Pass ist abgelaufen, was muss ich tun?"
-2. **Antwort**: Der Retrieval-Agent antwortet:
-   - was man braucht (z. B. Foto, alter Pass)
-   - was es kostet
-   - wo man hin muss
-   - Quellen mit Links (oesterreich.gv.at, bmi.gv.at)
-   - Button "Jetzt mit Begleitung erledigen"
-3. **Übergabe**: Klick auf den Button öffnet das Mazed-Gespräch. Der Agent begrüßt die Person und kennt den Kontext ("Du willst einen neuen Reisepass. Ich helfe dir, einen Termin zu buchen.").
-4. **Bildschirmfreigabe**: Der Agent bittet um Bildschirmfreigabe und erklärt, wie das geht.
-5. **Begleitung**: Die Person öffnet die offizielle Seite. Der Agent sieht sie und führt:
-   - "Klick oben rechts auf *Anmelden*."
-   - "Jetzt fragt die Seite nach ID Austria. Hast du die App am Handy?"
-   - Fehlerfall: "Du bist auf der Seite für den Personalausweis gelandet. Geh einen Schritt zurück."
-6. **Abschluss**: Termin gebucht oder nächster Schritt klar. Der Agent fasst zusammen, was die Person zum Termin mitnehmen muss.
+Max fährt im Jänner mit dem Auto nach Italien und braucht eine Vignette. Ab 2027 gibt es nur noch die digitale. Er hat sie noch nie online gekauft.
 
-## Weitere Kandidaten (nach dem Hackathon)
+## Ablauf
 
-| Use Case | Warum interessant |
-| --- | --- |
-| Wohnsitz anmelden (Meldezettel) | Häufig, besonders für Zugezogene |
-| ID Austria einrichten | Voraussetzung für fast alle Online-Amtswege |
-| Arbeitnehmerveranlagung auf FinanzOnline | Viele Formularfelder, Begleitung hilft stark |
-| Familienbeihilfe beantragen | Viele Unterlagen, oft unklar |
-| Strafregisterbescheinigung | Kurz und gut für einen schnellen Demo-Durchlauf |
+### 1. Frage und Guide (unsere Webseite)
+
+1. Max öffnet unsere Seite und fragt: "I'm driving to Italy in January. Do I need a vignette?"
+2. Der Retrieval-Agent antwortet mit Quellen:
+   - Ja, für Autobahnen und Schnellstraßen; ab 2027 nur digital.
+   - Preise mit Stand der Quelle (z. B. 10-Tages-Vignette € 12,80, Stand 18.12.2026 laut Shop).
+   - Wichtig: Jahres- und 2-Monats-Vignette gelten online gekauft erst 18 Tage später.
+3. Darunter die Karte: "You can do this right now on the official shop" mit Button **"Start quest"**.
+
+### 2. Quest starten
+
+4. Klick öffnet den Shop in einem neuen Tab, die Seitenleiste der Extension geht rechts auf.
+5. Die Seitenleiste verbindet sich mit dem LiveKit-Raum. Max teilt **nur diesen Tab**. Vorher sagen wir klar, was der Agent sieht.
+6. Mazed begrüßt: "Your quest: get your digital vignette. Six levels. Level 1: choose your vehicle."
+
+### 3. Quest spielen
+
+| Level | Seite im Shop | Ziel | Typischer Hänger, bei dem Mazed hilft |
+| --- | --- | --- | --- |
+| 1 | Fahrzeugtypauswahl | Auto oder Motorrad wählen | – |
+| 2 | Produktauswahl | Passende Vignette wählen | Welche Dauer? 18-Tage-Regel bei Jahres- und 2-Monats-Vignette |
+| 3 | Popup + Warenkorb | Weiter zur Konfiguration | Zwei Zwischenstopps ohne neue Eingabe |
+| 4 | Konfiguration | Land, Kennzeichen (2×), Startdatum | Bindestrich statt Wappen (`W-12345X`), irreführende Fehlermeldung beim zweiten Feld |
+| 5 | Zahlungsinformation | E-Mail (2×), Zahlungsmittel wählen | Kartendaten kommen erst später |
+| 6 | Bestellübersicht | Alles prüfen, Bedingungen lesen | – |
+| 🏁 | "Zahlungspflichtig bestellen" | **Person klickt selbst**. In der Demo hier stoppen. | – |
+
+Bei jedem Level-up: Animation in der Seitenleiste, das nächste Level kommt aus dem Fog of War, Mazed sagt einen kurzen Satz ("Nice, plate number done. Level 5: your email.").
+
+### 4. Quest geschafft
+
+7. Abschluss-Screen: Was ist gekauft, ab wann gilt es, Erinnerung vor Ablauf. Quellen verlinkt.
+
+## Demo-Regeln
+
+- **Nie bestellen.** Die Live-Demo endet vor "Zahlungspflichtig bestellen". Testkennzeichen und `test@example.com` benutzen.
+- Keine echten Zahlungsdaten auf dem Bildschirm.
+- Vor der Demo den Shop einmal durchklicken: Hat sich etwas an Seiten oder Feldern geändert?
+- Fallback, falls der Shop nicht erreichbar ist: aufgezeichneter Durchlauf (Video).
 
 ## Datenschutz im Ablauf
 
-- Der Agent fordert die Person auf, sensible Felder (Passnummer, SV-Nummer) selbst auszufüllen, und fragt nicht danach.
-- Vor der Bildschirmfreigabe sagen wir klar, was der Agent sieht. Am besten nur einen Tab teilen, nicht den ganzen Bildschirm.
+- Die Extension prüft nur, **ob** ein Feld ausgefüllt ist, nie **was** drinsteht.
+- Mazed fragt nicht nach Kennzeichen, E-Mail oder Zahlungsdaten und liest sie nicht vor. Die Person tippt selbst.
+- Nur einen Tab teilen, nicht den ganzen Bildschirm.
+
+## Plan B: Hochzeitstermin am Standesamt Wien
+
+Falls der Shop für die Demo nicht taugt: Online-Terminreservierung des Standesamts Wien, kein Login, 5 Schritte (Monat → Tag/Uhrzeit → Daten → Kontrolle → Abschluss). Details: [research/demo-use-cases.md](research/demo-use-cases.md).
+
+## Weitere Quests (nach dem Hackathon)
+
+| Quest | Warum interessant |
+| --- | --- |
+| Hochzeitstermin reservieren | Emotionale Story, kein Login |
+| Reisepass-Termin in Wien | Häufig, Termin online |
+| Wohnsitz anmelden | Häufig für Zugezogene, braucht aber ID Austria |
+| Arbeitnehmerveranlagung | Viele Felder, Begleitung hilft stark (ID Austria nötig) |

@@ -44,11 +44,11 @@ Im Worker-Log müssen zuerst diese Zeilen stehen:
 ## Daran reden
 
 1. Playground öffnet sich automatisch mit `agent=nukemars&autoconnect=1` und verbindet sich selbstständig, sobald der Agent-Name gesetzt ist. Falls Chrome beim ersten Mal fragt, Mikrofon erlauben (und ggf. Audio-Autoplay mit einem Klick freigeben).
-2. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm.
+2. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm. Für die Demo: https://shop.asfinag.at/de/fahrzeugtypauswahl/ (nie bestellen).
 3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
-4. Optional: Ein Klick auf das NukeMars-Extension-Icon auf `oesterreich.gv.at` pinnt den Tab und öffnet bzw. fokussiert den Playground automatisch.
+4. Optional: Ein Klick auf das Extension-Icon auf der Behördenseite pinnt den Tab und öffnet bzw. fokussiert den Playground automatisch.
 
-Der Agent führt auf Englisch durch den Reisepass-Ablauf. Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
+Der Agent führt noch auf Englisch durch den alten Reisepass-Ablauf. Er wird auf die Vignetten-Quest umgestellt (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
 
 ## Checks
 
