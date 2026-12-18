@@ -24,7 +24,7 @@ Bitte Antworten direkt hier eintragen oder als Entscheidung nach `decisions/` ü
 
 ## Fachlich
 
-- [ ] Welcher Use Case für die Demo? Beim Reisepass ist persönliches Erscheinen Pflicht, online geht nur ein Teil (siehe [user-flows.md](user-flows.md)).
+- [ ] Welcher Use Case für die Demo? Recherche mit Favoriten (Hochzeitstermin Standesamt Wien, Digitale Vignette): [research/demo-use-cases.md](research/demo-use-cases.md). Beim Reisepass ist persönliches Erscheinen Pflicht, online geht nur ein Teil (siehe [user-flows.md](user-flows.md)).
 - [ ] Brauchen wir für die Demo ein echtes ID-Austria-Konto, oder zeigen wir den Ablauf nur bis zum Login?
 
 ## Datenschutz
