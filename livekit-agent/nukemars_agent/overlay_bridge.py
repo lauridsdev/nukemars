@@ -36,7 +36,7 @@ class OverlayCommand(BaseModel):
     action: OverlayAction = "click"
     hint: str = Field(default="", max_length=240)
     active: bool = True
-    guide_label: str = Field(default="NukeMars Guide", max_length=80)
+    guide_label: str = Field(default="f* with bureaucracy", max_length=80)
 
 
 class OverlayBridge:
@@ -166,7 +166,7 @@ def main() -> None:
     )
     port = get_bridge_port()
     bridge = OverlayBridge()
-    logger.info("Starting NukeMars overlay bridge on http://%s:%d", DEFAULT_BRIDGE_HOST, port)
+    logger.info("Starting overlay bridge on http://%s:%d", DEFAULT_BRIDGE_HOST, port)
     web.run_app(bridge.create_app(), host=DEFAULT_BRIDGE_HOST, port=port, print=None)
 
 

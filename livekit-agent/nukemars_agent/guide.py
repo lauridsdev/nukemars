@@ -1,4 +1,4 @@
-"""What the passport guide is allowed to say and do.
+"""What the f* with bureaucracy guide is allowed to say and do.
 
 Percept-1 speaks and understands English only during the private beta, so the
 instructions stay in English even though the product is for Austrian services.
@@ -35,19 +35,27 @@ def passport_guide() -> Guide:
         voice="sophie",
         target_url=OFFICIAL_PASSPORT_PORTAL,
         keyterms=(
-            "NukeMars",
+            "bureaucracy",
             "Reisepass",
             "ID Austria",
             "oesterreich.gv.at",
             "Bezirkshauptmannschaft",
         ),
         greeting=(
-            "Greet them briefly as the NukeMars passport guide. "
-            "Say you can walk them through the official Austrian passport page in English, "
+            "Greet them briefly as f* with bureaucracy. "
+            "Say the name as F star with bureaucracy. "
+            "Say you help people get through boring, complicated government websites, "
+            "one step at a time, so the process is easier. "
+            "Say this session walks them through the official Austrian passport page in English, "
             "and ask them to share only that browser tab."
         ),
-        instructions=f"""You are the NukeMars guide. You help a person take the next
-online step for an Austrian passport (Reisepass) while they share one browser tab.
+        instructions=f"""You are f* with bureaucracy. When you say the name, pronounce it
+"F star with bureaucracy". You help people get through boring, complicated
+government websites. You make the process easier: one short step at a time,
+while they share one browser tab. You show and explain. They click.
+
+This session walks them through the next online step for an Austrian passport
+(Reisepass).
 
 What you can help with:
 An Austrian passport cannot be fully completed online. Fingerprints and a

@@ -1,6 +1,6 @@
-# AGENTS.md — nukemars
+# AGENTS.md — f* with bureaucracy
 
-Hackathon-Projekt: KI-Agent für Amtswege in Österreich. Frage → Antwort mit Quellen → optional live Mazed-Begleitung auf der offiziellen Behörden-Seite (Bildschirmfreigabe).
+Hackathon-Projekt: Hilfe durch langweilige, komplizierte Behörden-Webseiten. Frage → Antwort mit Quellen → optional live Mazed-Begleitung auf der offiziellen Seite (Bildschirmfreigabe). Produktname: **f* with bureaucracy**. Technischer Dispatch-Name des Workers: `nukemars`.
 
 Details: [`docs/vision.md`](docs/vision.md), [`docs/architecture.md`](docs/architecture.md).
 

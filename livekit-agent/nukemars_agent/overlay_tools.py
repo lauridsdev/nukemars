@@ -137,7 +137,7 @@ def build_overlay_tools(client: OverlayClient | None = None) -> list[Any]:
 
     @function_tool
     async def set_guide_active(active: bool) -> str:
-        """Toggle the subtle page-border glow that shows the NukeMars guide is active.
+        """Toggle the subtle page-border glow that shows the guide is active.
 
         Args:
             active: True while actively guiding on the shared tab, False when finished.

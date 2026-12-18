@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "NukeMars Visual Guide",
+  "name": "f* with bureaucracy",
   "version": "0.1.0",
-  "description": "Displays live visual highlights and click animations triggered by the NukeMars LiveKit guide.",
+  "description": "Highlights the next step on a government website while the guide talks you through the process.",
   "permissions": ["tabs", "alarms", "storage", "tabGroups"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "action": {
-    "default_title": "NukeMars Guide: Click to pin this tab"
+    "default_title": "f* with bureaucracy: Click to pin this tab"
   },
   "background": {
     "service_worker": "service-worker.js"

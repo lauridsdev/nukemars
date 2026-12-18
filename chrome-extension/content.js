@@ -312,7 +312,7 @@
     const statusDot = document.createElement("span");
     statusDot.className = "nm-status-dot";
     statusTextEl = document.createElement("span");
-    statusTextEl.textContent = "NukeMars Guide";
+    statusTextEl.textContent = "f* with bureaucracy";
     statusPillEl.appendChild(statusDot);
     statusPillEl.appendChild(statusTextEl);
 

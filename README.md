@@ -1,6 +1,6 @@
-# nukemars
+# f* with bureaucracy
 
-Hackathon-Projekt: ein KI-Agent für Amtswege in Österreich, inspiriert von America.gov. Unser Twist: Mit [Mazed](https://www.mazed.ai/) sieht der Agent per Bildschirmfreigabe die offizielle Behörden-Seite und führt die Person live Schritt für Schritt durch den Amtsweg.
+Hackathon-Projekt: Hilfe durch langweilige, komplizierte Behörden-Webseiten, inspiriert von America.gov. Mit [Mazed](https://www.mazed.ai/) sieht der Agent per Bildschirmfreigabe die offizielle Seite und führt die Person live Schritt für Schritt durch den Prozess. Der technische LiveKit-Name bleibt `nukemars`.
 
 Mehr dazu: [docs/vision.md](docs/vision.md)
 

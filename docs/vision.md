@@ -1,8 +1,8 @@
-# Vision: Ein Amtsweg-Agent für Österreich
+# Vision: f* with bureaucracy
 
 ## Die Idee in einem Satz
 
-Ein KI-Agent, der Menschen in Österreich durch Amtswege führt. Er beantwortet nicht nur Fragen, sondern begleitet die Person live auf der offiziellen Behörden-Webseite, weil er ihren Bildschirm sieht.
+**f* with bureaucracy** hilft Menschen durch langweilige, komplizierte Behörden-Webseiten. Der Agent begleitet live auf der offiziellen Seite, einen Schritt nach dem anderen, damit der Prozess leichter wird. Er klickt nicht selbst.
 
 ## Vorbild: America.gov
 
