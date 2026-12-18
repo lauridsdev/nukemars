@@ -1,8 +1,10 @@
 # nukemars
 
-Hackathon-Projekt: ein KI-Agent für Amtswege in Österreich, inspiriert von America.gov. Unser Twist: Mit [Mazed](https://www.mazed.ai/) sieht der Agent per Bildschirmfreigabe die offizielle Behörden-Seite und führt die Person live Schritt für Schritt durch den Amtsweg.
+Hackathon-Projekt: **Amtswege als Quest.** Die Person fragt, was sie erledigen will, bekommt einen Guide mit Quellen und spielt den Antrag dann auf der echten offiziellen Seite als Quest mit Levels. Eine Seitenleiste (Chrome Extension) zeigt die Roadmap im Fog of War, und [Mazed Percept-1](https://percept.mazed.ai/) sieht den geteilten Tab und begleitet per Sprache.
 
-Mehr dazu: [docs/vision.md](docs/vision.md)
+Demo-Use-Case: **Digitale Vignette** im ASFINAG-Mautshop.
+
+Mehr dazu: [docs/vision.md](docs/vision.md) und [docs/gamification.md](docs/gamification.md)
 
 ## Demo starten
 
@@ -12,27 +14,30 @@ Ein Befehl startet den LiveKit-Worker und den Playground. Voraussetzung: `uv`, N
 ./scripts/demo.sh
 ```
 
-Im Playground muss **Agent name** `nukemars` sein, bevor du auf Connect klickst. Danach einen Browser-Tab teilen und Englisch sprechen. Ablauf und Logs: [docs/livekit-agent.md](docs/livekit-agent.md).
+Im Playground muss **Agent name** `nukemars` sein, bevor du auf Connect klickst. Danach den Tab mit dem [ASFINAG-Shop](https://shop.asfinag.at/de/fahrzeugtypauswahl/) teilen und Englisch sprechen. Nie bestellen. Ablauf und Logs: [docs/livekit-agent.md](docs/livekit-agent.md).
 
 ## Aufbau
 
 | Ordner | Inhalt |
 | --- | --- |
-| [`frontend/`](frontend/README.md) | Chat-Oberfläche, Antworten mit Quellen, Start der Mazed-Begleitung |
-| [`retrieval-agent/`](retrieval-agent/README.md) | Sucht in österreichischen Behördenquellen und antwortet mit Quellen |
-| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1 (Sprache und Bildschirm) |
-| [`mazed-integration/`](mazed-integration/README.md) | Abläufe pro Amtsweg, die der LiveKit-Agent nutzt |
+| [`frontend/`](frontend/README.md) | Webseite: Frage, Guide mit Quellen, Button "Start quest" |
+| [`extension/`](extension/README.md) | Chrome Extension: Seitenleiste mit Roadmap, Fog of War, Level-ups |
+| [`retrieval-agent/`](retrieval-agent/README.md) | Guide aus österreichischen Behördenquellen, mit Quellen |
+| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1: Quest-Begleiter (Sprache und Tab) |
+| [`mazed-integration/`](mazed-integration/README.md) | Quests pro Use Case (Levels, Fallen, Selektoren), gemeinsam genutzt |
 | [`docs/`](docs/) | Vision, Architektur, Schnittstellen, Recherche, offene Fragen |
 
 ## Dokumentation
 
-- [Vision](docs/vision.md): Idee, Vorbild, Abgrenzung, Demo-Ziel
-- [Architektur](docs/architecture.md): Die drei Teile und wie sie zusammenspielen
+- [Vision](docs/vision.md): Idee, Abgrenzung, Demo-Use-Case
+- [Gamification](docs/gamification.md): Quest, Levels, Fog of War, Leitplanken
+- [Architektur](docs/architecture.md): Die fünf Teile und wie sie zusammenspielen
 - [Schnittstellen](docs/api-contracts.md): Datenformate zwischen den Teilen
-- [Nutzerabläufe](docs/user-flows.md): Demo-Ablauf Reisepass und weitere Kandidaten
+- [Nutzerablauf](docs/user-flows.md): Demo-Ablauf Vignetten-Quest
+- [Quest Vignette](mazed-integration/flows/vignette.md): Levels, Fallen, Fakten mit Quellen
 - [Offene Fragen](docs/open-questions.md): Was wir noch klären müssen
 - [LiveKit-Agent starten](docs/livekit-agent.md): Worker mit Percept-1 lokal anwerfen und einen Raum joinen
-- Recherche: [America.gov](docs/research/america-gov.md), [Mazed](docs/research/mazed.md)
+- Recherche: [Demo-Use-Cases](docs/research/demo-use-cases.md), [Vignetten-Shop-Durchlauf](docs/research/vignette-shop-durchlauf.md), [America.gov](docs/research/america-gov.md), [Mazed](docs/research/mazed.md)
 
 ## Cursor Agent Skills
 

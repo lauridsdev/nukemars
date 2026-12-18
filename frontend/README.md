@@ -1,35 +1,30 @@
 # Frontend
 
-Die Seite, auf der die Person ihre Frage stellt, die Antwort mit Quellen sieht und die begleitete Mazed-Session startet.
+Die Webseite, auf der die Person fragt, den Guide mit Quellen bekommt und die Quest startet. Die Quest selbst läuft danach in der [Extension](../extension/README.md) neben der offiziellen Seite.
 
-> Noch kein Code. Tech-Stack ist offen (Vorschlag: Next.js + React + Tailwind). Entscheidung in `docs/decisions/` festhalten.
+> Noch kein Code. Tech-Stack-Vorschlag: Next.js + React + Tailwind. Entscheidung in `docs/decisions/` festhalten.
 
 ## Aufgaben
 
-1. **Startseite**: Ein großes Eingabefeld ("Was möchtest du erledigen?") mit Beispielfragen.
-2. **Chat**: Fragen an den Retrieval-Agent schicken (`POST /ask`, siehe [api-contracts.md](../docs/api-contracts.md)) und Antworten darstellen.
-3. **Quellen**: Jede Antwort zeigt ihre Quellen als Links mit Auszug.
-4. **Nächster Schritt**: Wenn die Antwort einen `next_step` hat, eine Karte zeigen: Ziel-Link, "ID Austria nötig", Button "Jetzt mit Begleitung erledigen".
-5. **Mazed-Übergabe**: Button startet die Mazed-Session mit Kontext (Use Case, Ziel-URL, Sprache, Chat-Zusammenfassung).
-6. **Hinweise**: Vor der Bildschirmfreigabe erklären, was der Agent sieht. Am besten nur einen Tab teilen.
+1. **Startseite**: Großes Eingabefeld ("What do you need to get done?") mit Beispielfragen, Text oder Sprache.
+2. **Guide**: Frage an den Retrieval-Agent (`POST /ask`, siehe [api-contracts.md](../docs/api-contracts.md)), Antwort mit Schritten, Preisen (mit Stand) und Quellen.
+3. **Quest-Karte**: Wenn `next_step.quest_available`, direkt unter dem Guide: Ziel-Link, Anzahl Levels, Button **"Start quest"**.
+4. **Übergabe**: Der Button öffnet die offizielle Seite in einem neuen Tab und gibt der Extension `use_case`, `language` und `chat_summary` mit.
+5. **Extension fehlt?** Hinweis mit Installationslink. Ohne Extension trotzdem den Link zur offiziellen Seite zeigen.
+6. **Hinweis vor der Freigabe**: Was Mazed sieht (nur den geteilten Tab) und was nicht.
 
 ## Grundsätze
 
 - Einfache Sprache, große Schrift, barrierefrei (Kontrast, Tastatur, Screenreader)
-- Mehrsprachig vorbereiten (mindestens Deutsch und Englisch)
-- Klar als unabhängiges Projekt erkennbar: kein Bundesadler, keine Kopie des offiziellen Designs von oesterreich.gv.at
+- Mehrsprachig vorbereiten (mindestens Deutsch und Englisch). Mazed spricht in der Beta nur Englisch.
+- Spielerischer, eigener Look. Klar als unabhängiges Projekt erkennbar: kein Bundesadler, keine Kopie des Designs von oesterreich.gv.at oder ASFINAG.
 
 ## Geplante Struktur
 
 ```
 frontend/
-├── README.md        # diese Datei
-├── app/             # Seiten (Startseite, Chat)
-├── components/      # Chat, Quellenliste, Next-Step-Karte, Mazed-Button
-└── lib/             # API-Client für den Retrieval-Agent, Mazed-Einbindung
+├── README.md
+├── app/             # Startseite, Guide
+├── components/      # Eingabe, Guide, Quellenliste, Quest-Karte
+└── lib/             # API-Client Retrieval-Agent, Übergabe an die Extension
 ```
-
-## Abhängigkeiten zu anderen Teilen
-
-- Retrieval-Agent: Antwortformat aus [api-contracts.md](../docs/api-contracts.md)
-- Mazed: Einbindungsart noch offen, siehe [research/mazed.md](../docs/research/mazed.md)

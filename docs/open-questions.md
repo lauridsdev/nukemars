@@ -19,15 +19,27 @@ Bitte Antworten direkt hier eintragen oder als Entscheidung nach `decisions/` ü
 
 ## Frontend
 
-- [ ] Tech-Stack (Vorschlag: Next.js + React)?
-- [ ] Name und Branding, klar als unabhängiges Projekt erkennbar (kein Bundesadler, kein offizielles Design der Republik)?
+- [ ] Tech-Stack (Vorschlag: Next.js + React + Tailwind)?
+- [ ] Name und Branding: spielerisch, klar als unabhängiges Projekt erkennbar (kein Bundesadler, kein offizielles Design)?
+- [ ] Wie übergibt die Webseite `use_case` und `chat_summary` an die Extension (`externally_connectable` oder URL-Parameter)?
+
+## Extension und Quest
+
+- [ ] Kann die Seitenleiste (Side Panel) selbst dem LiveKit-Raum beitreten und die Tab-Freigabe starten? Sonst: Freigabe über unsere Webseite oder den Playground.
+- [ ] Wie reagiert Percept-1 auf Level-Events? Datennachricht → `generate_reply` im Worker, oder Instructions aktualisieren? Testen.
+- [ ] Selektoren im ASFINAG-Shop ermitteln (Konfiguration, Zahlungsinformation) und in [`flows/vignette.md`](../mazed-integration/flows/vignette.md) eintragen.
+- [ ] Rendern die Shop-Seiten clientseitig neu? Dann muss das Content Script per `MutationObserver` prüfen.
+- [ ] Look der Roadmap: Thema "Autobahnfahrt" (jedes Level eine Ausfahrt) oder neutrale Karte?
+- [ ] Fallback-Video vom Durchlauf aufnehmen, falls der Shop in der Demo ausfällt.
 
 ## Fachlich
 
-- [ ] Welcher Use Case für die Demo? Recherche mit Favoriten (Hochzeitstermin Standesamt Wien, Digitale Vignette): [research/demo-use-cases.md](research/demo-use-cases.md). Beim Reisepass ist persönliches Erscheinen Pflicht, online geht nur ein Teil (siehe [user-flows.md](user-flows.md)).
-- [ ] Brauchen wir für die Demo ein echtes ID-Austria-Konto, oder zeigen wir den Ablauf nur bis zum Login?
+- [x] Welcher Use Case für die Demo? **Digitale Vignette** im ASFINAG-Shop (kein Login, 6 Seiten, 8 Pflichtangaben). Plan B: Hochzeitstermin Standesamt Wien. Recherche: [research/demo-use-cases.md](research/demo-use-cases.md). Noch als Decision festhalten (`decisions/001-demo-use-case.md`).
+- [ ] Preise für 2027: Gelten die Preise von 2026 weiter? Shop und oesterreich.gv.at kurz vor der Demo prüfen.
+- [x] Brauchen wir ID Austria? Nein, der Vignetten-Kauf geht als Gast.
 
 ## Datenschutz
 
 - [ ] Was speichert Mazed von der Bildschirmfreigabe (Aufnahmen, Transkripte)? Wo liegen die Server (DSGVO)?
 - [ ] Hinweistext vor der Freigabe formulieren.
+- [ ] Welche Berechtigungen braucht die Extension mindestens? Nur `sidePanel`, `storage` und Host-Rechte für `shop.asfinag.at`?

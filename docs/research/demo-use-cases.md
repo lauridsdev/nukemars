@@ -2,6 +2,8 @@
 
 Stand: 18.12.2026. Ziel: **eine** echte Behörden-Seite mit mehreren Schritten und Feldern, um die wir die Demo bauen ("Demo First"). Konzept dazu: [../gamification.md](../gamification.md).
 
+> **Stand der Auswahl:** Wir bauen die Demo um die **Digitale Vignette** (Shop-Durchlauf: [vignette-shop-durchlauf.md](vignette-shop-durchlauf.md)). Plan B ist der Hochzeitstermin.
+
 ## Kriterien
 
 1. **Ohne ID Austria / Login** nutzbar. Sonst bricht die Demo am Login ab.

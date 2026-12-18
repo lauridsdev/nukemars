@@ -1,6 +1,6 @@
 # Retrieval-Agent
 
-Beantwortet Fragen zu Amtswegen auf Basis österreichischer Behördenquellen. Jede Antwort hat Quellen und, wenn möglich, einen konkreten nächsten Schritt.
+Beantwortet Fragen zu Amtswegen auf Basis österreichischer Behördenquellen. Die Antwort ist der **Guide** vor der Quest: Schritte, Preise mit Stand, Quellen. Wenn es für den Use Case eine Quest gibt, setzt der Agent `next_step.quest_available`.
 
 > Noch kein Code. Sprache (Vorschlag: Python + FastAPI), Sprachmodell und Vektordatenbank sind offen.
 
@@ -12,8 +12,8 @@ Beantwortet Fragen zu Amtswegen auf Basis österreichischer Behördenquellen. Je
    - passende Abschnitte suchen
    - Antwort in einfacher Sprache formulieren, nur aus den gefundenen Abschnitten
    - Quellen anhängen
-   - Use Case erkennen und `next_step` füllen
-4. **Use-Case-Daten bereitstellen** für den Mazed-Agent (siehe [api-contracts.md](../docs/api-contracts.md)).
+   - Use Case erkennen und `next_step` füllen (`target_url`, `quest_available`)
+4. **Fakten für den Worker**: Der LiveKit-Worker fragt per Function Tool nach (`/ask` oder `GET /use-cases/{id}`, siehe [api-contracts.md](../docs/api-contracts.md)).
 
 ## Regeln für Antworten
 
@@ -24,7 +24,7 @@ Beantwortet Fragen zu Amtswegen auf Basis österreichischer Behördenquellen. Je
 
 ## Ablauf in der ersten Ausbaustufe
 
-Für den Hackathon reicht ein **kleiner, vorab gebauter Index** nur für die Demo-Use-Cases. Live-Crawling und tausende Seiten kommen später.
+Für den Hackathon reicht ein **kleiner, vorab gebauter Index** nur für den Demo-Use-Case **Vignette** (oesterreich.gv.at-Seite zur Vignette, ASFINAG-Shop-Infos), optional Plan B Hochzeitstermin. Fakten und Quellen dazu stehen schon in [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md). Live-Crawling und tausende Seiten kommen später.
 
 ## Geplante Struktur
 

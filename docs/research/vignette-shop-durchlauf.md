@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Jakob
 
+Grundlage für die Demo-Quest: [`mazed-integration/flows/vignette.md`](../../mazed-integration/flows/vignette.md).
+
 ## Überblick
 
 Von der Fahrzeugwahl bis zum Bestellbutton sind es 6 Seiten, 7 Klicks zum Weiterkommen und 8 Pflichtangaben. Durchgespielt am 18.12.2026 im [ASFINAG-Mautshop](https://shop.asfinag.at/de/fahrzeugtypauswahl/) als Gast und Konsument:in, mit einer 10-Tages-Vignette für ein Auto (€ 12,80).

@@ -43,9 +43,9 @@ Im Worker-Log müssen zuerst diese Zeilen stehen:
 1. Playground öffnen. **Agent name** muss `nukemars` sein. Steht dort `None`, den Namen eintragen.
 2. **Connect** klicken und das Mikrofon erlauben. Der Name wird nur in diesem Moment mitgeschickt. Ein schon verbundener Raum ohne Namen ruft den Worker nicht.
 3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
-4. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm.
+4. Nur den Browser-Tab mit der offiziellen Seite teilen, nicht den ganzen Bildschirm. Für die Demo: https://shop.asfinag.at/de/fahrzeugtypauswahl/ (nie bestellen).
 
-Der Agent führt auf Englisch durch den Reisepass-Ablauf. Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
+Der Agent führt noch auf Englisch durch den alten Reisepass-Ablauf. Er wird auf die Vignetten-Quest umgestellt (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, erfindet keine Gebühren und fragt nicht nach Passnummer, Passwort oder ID-Austria-Code. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
 
 ## Checks
 
