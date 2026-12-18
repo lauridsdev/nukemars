@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { ask } from "@/lib/retrieval";
 import type { AskResponse } from "@/lib/types";
 import { Composer } from "./composer";
 import { Sprite } from "./pixel-art";
 import { QuestCard } from "./quest-card";
+import { ResearchTrace } from "./research-trace";
 import { useLang } from "./providers";
 
 type Turn = { id: number; question: string; status: "loading" | "done" | "error"; data?: AskResponse };
@@ -32,9 +33,32 @@ function Loader({ lines }: { lines: string[] }) {
   );
 }
 
-function Answer({ turn, question }: { turn: Turn; question: string }) {
+/** Reveals text word by word, like a streamed LLM answer. */
+function useStreamed(text: string, active: boolean, onDone: () => void) {
+  const [n, setN] = useState(0);
+  const words = text.split(/(\s+)/);
+  useEffect(() => {
+    if (!active) return;
+    if (n >= words.length) {
+      onDone();
+      return;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = setTimeout(() => setN((x) => Math.min(words.length, x + (reduce ? words.length : 3))), 28);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onDone fires once at the end
+  }, [active, n, words.length]);
+  return words.slice(0, n).join("");
+}
+
+function Answer({ turn, question, onUpdate }: { turn: Turn; question: string; onUpdate: () => void }) {
   const { t, lang } = useLang();
   const data = turn.data;
+  const [phase, setPhase] = useState<"research" | "writing" | "done">("research");
+    const shown = useStreamed(data?.answer ?? "", phase === "writing", () => setPhase("done"));
+
+  useEffect(onUpdate, [shown, phase, onUpdate]);
+
   if (turn.status === "loading") return <Loader lines={t.guide.loading} />;
   if (turn.status === "error" || !data)
     return (
@@ -44,21 +68,25 @@ function Answer({ turn, question }: { turn: Turn; question: string }) {
     );
 
   return (
-    <div className="animate-fade-up space-y-5">
-      <div className="space-y-4 text-[17px] leading-relaxed">
-        <ReactMarkdown
-          components={{
-            ul: (p) => <ul className="ml-5 list-disc space-y-1 marker:text-rot" {...p} />,
-            ol: (p) => <ol className="ml-5 list-decimal space-y-1 marker:font-pixel marker:text-rot" {...p} />,
-            strong: (p) => <strong className="font-semibold" {...p} />,
-          }}
-        >
-          {data.answer}
-        </ReactMarkdown>
-      </div>
+    <div className="space-y-5">
+      <ResearchTrace sources={data.sources} lang={lang} onDone={() => setPhase("writing")} />
 
-      {data.sources.length > 0 && (
-        <div>
+      {phase !== "research" && (
+        <div className="space-y-4 text-[17px] leading-relaxed" aria-busy={phase === "writing"}>
+          <ReactMarkdown
+            components={{
+              ul: (p) => <ul className="ml-5 list-disc space-y-1 marker:text-rot" {...p} />,
+              ol: (p) => <ol className="ml-5 list-decimal space-y-1 marker:font-pixel marker:text-rot" {...p} />,
+              strong: (p) => <strong className="font-semibold" {...p} />,
+            }}
+          >
+            {phase === "done" ? data.answer : `${shown} ▍`}
+          </ReactMarkdown>
+        </div>
+      )}
+
+      {phase === "done" && data.sources.length > 0 && (
+        <div className="animate-fade-up">
           <p className="flex items-center gap-2 font-pixel text-sm">
             <Sprite name="scroll" size={2} /> {t.guide.sources}
           </p>
@@ -75,7 +103,10 @@ function Answer({ turn, question }: { turn: Turn; question: string }) {
                   >
                     {s.title}
                   </a>
-                  <span className="text-ink-soft"> · {t.guide.retrieved} {formatDate(s.retrieved_at, lang)}</span>
+                  <span className="text-ink-soft">
+                    {" "}
+                    · {new URL(s.url).hostname.replace(/^www\./, "")} · {t.guide.retrieved} {formatDate(s.retrieved_at, lang)}
+                  </span>
                 </span>
               </li>
             ))}
@@ -83,7 +114,7 @@ function Answer({ turn, question }: { turn: Turn; question: string }) {
         </div>
       )}
 
-      {data.next_step?.quest_available && data.use_case && (
+      {phase === "done" && data.next_step?.quest_available && data.use_case && (
         <QuestCard key={turn.id} useCase={data.use_case} nextStep={data.next_step} question={question} />
       )}
     </div>
@@ -97,9 +128,11 @@ export function Chat() {
   const endRef = useRef<HTMLDivElement>(null);
   const busy = turns.some((x) => x.status === "loading");
 
-  useEffect(() => {
+  const follow = useCallback(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [turns]);
+  }, []);
+
+  useEffect(follow, [turns, follow]);
 
   async function onAsk(question: string) {
     const id = nextId.current++;
@@ -167,13 +200,13 @@ export function Chat() {
                   f
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Answer turn={turn} question={turn.question} />
+                  <Answer turn={turn} question={turn.question} onUpdate={follow} />
                 </div>
               </div>
             </li>
           ))}
         </ol>
-        <div ref={endRef} />
+        <div ref={endRef} className="scroll-mb-28" />
       </div>
       <div className="sticky bottom-0 bg-gradient-to-t from-paper via-paper to-transparent pb-5 pt-6">
         <div className="mx-auto max-w-2xl px-5">

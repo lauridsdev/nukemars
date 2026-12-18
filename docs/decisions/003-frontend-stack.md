@@ -14,7 +14,7 @@ Das Frontend ist die Startseite: Frage → Guide mit Quellen → "Start quest". 
 3. **Aufbau:** Eine Seite, ein zentrierter Chat. Leer: Titel, Eingabefeld, ein paar Beispielfragen aus verschiedenen Amtswegen. Nach der ersten Frage: Chatverlauf mit Folgefragen. Keine Landingpage-Abschnitte.
 4. **Gamification:** Kein Account-Level, kein XP. Ein Level gibt es nur pro Journey (pro Frage mit Quest), als Witz: "Du startest als Lvl 1 Applicant, du endest als Lvl 7 Bureaucracy legend". Dazu die Quest-Karte mit Fog of War im Chat. Keine Timer.
 5. **Sprache:** Englisch zuerst (Demo-Sprache), Deutsch vorbereitet, Umschalter im Header.
-6. **Retrieval:** Client gegen `POST /ask` laut Vertrag. Ohne `NEXT_PUBLIC_RETRIEVAL_AGENT_URL` oder wenn der Dienst nicht erreichbar ist, antwortet ein eingebauter Mock. Er kennt nur die Vignette; alle anderen Fragen bekommen "keine verlässliche Quelle". Das Frontend selbst ist nicht auf einen Use Case festgelegt. Fakten aus `mazed-integration/flows/vignette.md`.
+6. **Retrieval:** Client gegen `POST /ask` laut Vertrag. Ohne `NEXT_PUBLIC_RETRIEVAL_AGENT_URL` oder wenn der Dienst nicht erreichbar ist, kommt eine feste Demo-Antwort zur Vignette (kein LLM, immer dieselbe Antwort auf Englisch), mit sichtbarer "Recherche" und Wort-für-Wort-Einblendung. Fakten aus `mazed-integration/flows/vignette.md`.
 
 ## Konsequenzen
 

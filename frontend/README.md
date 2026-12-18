@@ -12,7 +12,14 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Ohne Retrieval-Agent läuft ein eingebauter Mock (kennt nur die Vignette, sonst "keine verlässliche Quelle"). Für den echten Dienst `NEXT_PUBLIC_RETRIEVAL_AGENT_URL` in `frontend/.env.local` setzen (Next.js liest Env-Dateien aus `frontend/`, nicht aus dem Repo-Root).
+Ohne Retrieval-Agent gibt es eine feste Demo-Antwort (`DEMO_ANSWER` in `lib/retrieval.ts`), kein LLM. Egal was gefragt wird: Es kommt immer die Vignetten-Antwort auf Englisch.
+
+## Demo-Ablauf
+
+1. Frage eingeben, z. B. „How do I buy a vignette?“ (oder das Beispiel unter dem Eingabefeld).
+2. Die Seite zeigt die „Recherche“: Quellen durchsuchen, jede Quelle mit echtem Link lesen, Preise und Daten prüfen.
+3. Die feste Antwort erscheint Wort für Wort, danach die Quellen.
+4. Quest-Karte mit **„Start your journey“**: öffnet den ASFINAG-Mautshop (`/de/fahrzeugtypauswahl/`) in einem neuen Tab. Dort übernimmt Extension + Mazed. Für den echten Dienst `NEXT_PUBLIC_RETRIEVAL_AGENT_URL` in `frontend/.env.local` setzen (Next.js liest Env-Dateien aus `frontend/`, nicht aus dem Repo-Root).
 
 ## Seiten
 
