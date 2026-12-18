@@ -1,7 +1,8 @@
 """Local HTTP + WebSocket bridge between the LiveKit agent and the Chrome extension.
 
 Runs as a single local process on 127.0.0.1 so multiple LiveKit job subprocesses
-can trigger browser overlay animations via fast HTTP POSTs without port conflicts.
+can trigger browser overlay animations and visible page interactions via fast
+HTTP POSTs without port conflicts.
 """
 
 from __future__ import annotations
@@ -20,10 +21,19 @@ logger = logging.getLogger("nukemars.overlay_bridge")
 
 DEFAULT_BRIDGE_HOST = "127.0.0.1"
 DEFAULT_BRIDGE_PORT = 8765
-DEFAULT_ACK_TIMEOUT_SECONDS = 0.4
+DEFAULT_ACK_TIMEOUT_SECONDS = 2.0
 
 OverlayAction = Literal["click", "type_here", "look_here"]
-OverlayCommandType = Literal["highlight", "clear", "set_active"]
+ScrollDirection = Literal["up", "down", "top", "bottom"]
+OverlayCommandType = Literal[
+    "highlight",
+    "click",
+    "fill",
+    "scroll",
+    "navigate",
+    "clear",
+    "set_active",
+]
 
 
 class OverlayCommand(BaseModel):
@@ -35,6 +45,10 @@ class OverlayCommand(BaseModel):
     label: str = Field(default="", max_length=200)
     action: OverlayAction = "click"
     hint: str = Field(default="", max_length=240)
+    value: str = Field(default="", max_length=2000)
+    submit: bool = False
+    direction: ScrollDirection = "down"
+    url: str = Field(default="", max_length=2000)
     active: bool = True
     guide_label: str = Field(default="f* with bureaucracy", max_length=80)
 

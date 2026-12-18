@@ -1,8 +1,8 @@
-/* NukeMars Visual Guide — Shadow DOM overlay & semantic DOM matcher.
+/* f* with bureaucracy — Shadow DOM overlay, semantic DOM matcher & visible agent cursor actions.
  *
- * Renders non-intrusive visual guidance (page-border glow, spotlight frame,
- * animated SVG pointer, click ripples, and short hint pills) without ever
- * clicking, typing, or modifying page form values.
+ * Renders visual guidance (page-border glow, spotlight frame, animated SVG pointer,
+ * click ripples, and short hint pills) and performs visible agent-driven clicks,
+ * form fills, and scrolling so the user always sees every step live on screen.
  */
 
 (() => {
@@ -12,6 +12,14 @@
   window.__nukemarsOverlayInstalled = true;
 
   const HOST_ID = "nukemars-overlay-host";
+  const EDITABLE_SELECTOR = [
+    "input:not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset'])",
+    "textarea",
+    "select",
+    "[contenteditable='true']",
+    "[contenteditable='']",
+  ].join(", ");
+
   const INTERACTIVE_SELECTOR = [
     "a[href]",
     "button",
@@ -25,26 +33,11 @@
     "[role='menuitem']",
     "[role='checkbox']",
     "[role='radio']",
+    "[contenteditable='true']",
     "label",
   ].join(", ");
 
   const LOOK_SELECTOR = `${INTERACTIVE_SELECTOR}, h1, h2, h3, h4, [aria-label]`;
-
-  const SENSITIVE_KEYWORDS = [
-    "password",
-    "passwort",
-    "pin",
-    "tan",
-    "passnummer",
-    "passport number",
-    "ausweisnummer",
-    "sv-nummer",
-    "svnr",
-    "sozialversicherung",
-    "id austria",
-    "otp",
-    "code",
-  ];
 
   let shadowRoot = null;
   let borderGlowEl = null;
@@ -59,7 +52,12 @@
   let activeAction = "click";
   let rafTrackingId = null;
   let clearTimerId = null;
-  let lastPointerPos = { x: Math.round(window.innerWidth * 0.72), y: Math.round(window.innerHeight * 0.24) };
+  let isAgentActing = false;
+  let actionSequenceId = 0;
+  let lastPointerPos = {
+    x: Math.round(window.innerWidth * 0.72),
+    y: Math.round(window.innerHeight * 0.24),
+  };
 
   const OVERLAY_CSS = `
     :host {
@@ -158,13 +156,6 @@
       box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22), 0 10px 28px rgba(217, 119, 6, 0.2);
     }
 
-    .nm-ring.is-sensitive {
-      border-color: #b45309;
-      border-style: dashed;
-      background: rgba(251, 191, 36, 0.12);
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24);
-    }
-
     .nm-ring.is-confirmed {
       border-color: #16a34a;
       background: rgba(34, 197, 94, 0.22);
@@ -189,6 +180,11 @@
       animation: nm-ripple-wave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
 
+    .nm-ripple.is-burst {
+      border-color: #16a34a;
+      animation: nm-ripple-wave 480ms cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+    }
+
     .nm-pointer {
       position: fixed;
       top: 0;
@@ -199,7 +195,7 @@
       filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.35));
       transition:
         opacity 180ms ease,
-        transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: 4px 4px;
     }
 
@@ -210,17 +206,23 @@
     .nm-pointer-inner {
       width: 100%;
       height: 100%;
+      transition: transform 110ms ease;
     }
 
     .nm-pointer.is-clicking .nm-pointer-inner {
       animation: nm-click-bob 1.5s ease-in-out infinite;
     }
 
+    .nm-pointer.is-pressing .nm-pointer-inner {
+      animation: none;
+      transform: scale(0.8) translate(-2px, -2px);
+    }
+
     .nm-hint {
       position: fixed;
       top: 0;
       left: 0;
-      max-width: 280px;
+      max-width: 300px;
       padding: 7px 12px;
       border-radius: 10px;
       background: rgba(15, 23, 42, 0.94);
@@ -238,11 +240,6 @@
 
     .nm-hint.is-visible {
       opacity: 1;
-    }
-
-    .nm-hint.is-sensitive {
-      background: rgba(120, 53, 15, 0.96);
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(251, 191, 36, 0.7);
     }
 
     @keyframes nm-breathe {
@@ -290,6 +287,10 @@
       45% { transform: scale(1) translate(0, 0); }
     }
   `;
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
 
   function ensureOverlay() {
     if (shadowRoot && document.getElementById(HOST_ID)) {
@@ -379,6 +380,16 @@
     );
   }
 
+  function getAriaLabelledByText(el) {
+    const ids = (el.getAttribute("aria-labelledby") || "").trim();
+    if (!ids) return "";
+    return ids
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent?.trim() || "")
+      .filter(Boolean)
+      .join(" ");
+  }
+
   function getAssociatedLabelText(el) {
     if (!(el instanceof HTMLElement)) return "";
     if (el.id) {
@@ -396,22 +407,35 @@
 
   function extractElementLabel(el) {
     const parts = [];
-    if (el.getAttribute("aria-label")) parts.push(el.getAttribute("aria-label"));
+    const ariaLabel = el.getAttribute("aria-label");
+    if (ariaLabel) parts.push(ariaLabel);
+    const labelledBy = getAriaLabelledByText(el);
+    if (labelledBy) parts.push(labelledBy);
     if (el.getAttribute("title")) parts.push(el.getAttribute("title"));
-    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-      if (el.placeholder) parts.push(el.placeholder);
-      if ((el.type === "submit" || el.type === "button") && el.value) {
+    if (
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement
+    ) {
+      if ("placeholder" in el && el.placeholder) parts.push(el.placeholder);
+      if (
+        el instanceof HTMLInputElement &&
+        (el.type === "submit" || el.type === "button") &&
+        el.value
+      ) {
         parts.push(el.value);
       }
       const assoc = getAssociatedLabelText(el);
       if (assoc) parts.push(assoc);
+      if (el.name) parts.push(el.name.replace(/[_-]+/g, " "));
+      if (el.id) parts.push(el.id.replace(/[_-]+/g, " "));
     }
     const imgWithAlt = el.querySelector && el.querySelector("img[alt]");
     if (imgWithAlt && imgWithAlt.getAttribute("alt")) {
       parts.push(imgWithAlt.getAttribute("alt"));
     }
     const text = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
-    if (text && text.length <= 160) {
+    if (text && text.length <= 160 && !(el instanceof HTMLSelectElement)) {
       parts.push(text);
     }
     const primary = parts.find((p) => p && p.trim().length > 0) || "";
@@ -421,19 +445,7 @@
     };
   }
 
-  function isSensitiveField(el, labelText) {
-    if (el instanceof HTMLInputElement) {
-      if (el.type === "password") return true;
-      const ac = (el.autocomplete || "").toLowerCase();
-      if (ac.includes("password") || ac.includes("one-time-code") || ac.includes("cc-")) {
-        return true;
-      }
-    }
-    const combined = `${el.getAttribute("name") || ""} ${el.id || ""} ${labelText}`.toLowerCase();
-    return SENSITIVE_KEYWORDS.some((kw) => combined.includes(kw));
-  }
-
-  function scoreMatch(queryNorm, candidateNorm, rect, isInteractive, action) {
+  function scoreMatch(queryNorm, candidateNorm, rect, isInteractive, isEditable, mode) {
     if (!queryNorm || !candidateNorm) return 0;
 
     let score = 0;
@@ -461,7 +473,11 @@
 
     if (score === 0) return 0;
     if (isInViewport(rect)) score += 14;
-    if (isInteractive && action !== "look_here") score += 10;
+    if (mode === "fill") {
+      if (isEditable) score += 28;
+    } else if (isInteractive && mode !== "look_here") {
+      score += 10;
+    }
     // Prefer compact specific controls over huge container wrappers.
     if (rect.width * rect.height > window.innerWidth * window.innerHeight * 0.45) {
       score -= 22;
@@ -469,9 +485,9 @@
     return score;
   }
 
-  function findTargetElement(label, action) {
+  function findTargetElement(label, mode) {
     const queryNorm = normalizeText(label);
-    const selector = action === "look_here" ? LOOK_SELECTOR : INTERACTIVE_SELECTOR;
+    const selector = mode === "look_here" ? LOOK_SELECTOR : INTERACTIVE_SELECTOR;
     const nodes = Array.from(document.querySelectorAll(selector));
 
     let best = null;
@@ -492,7 +508,10 @@
 
       const candidateNorm = normalizeText(searchable);
       const interactive = el.matches(INTERACTIVE_SELECTOR);
-      const score = scoreMatch(queryNorm, candidateNorm, rect, interactive, action);
+      const editable =
+        el.matches(EDITABLE_SELECTOR) ||
+        (el instanceof HTMLLabelElement && Boolean(el.control));
+      const score = scoreMatch(queryNorm, candidateNorm, rect, interactive, editable, mode);
       if (score > bestScore) {
         bestScore = score;
         best = { el, display: display || label };
@@ -500,13 +519,22 @@
     }
 
     if (best && bestScore >= 48) {
-      return { found: true, el: best.el, matchedText: best.display, candidates: visibleCandidates };
+      let resolvedEl = best.el;
+      if (mode === "fill" && resolvedEl instanceof HTMLLabelElement && resolvedEl.control) {
+        resolvedEl = resolvedEl.control;
+      }
+      return {
+        found: true,
+        el: resolvedEl,
+        matchedText: best.display,
+        candidates: visibleCandidates,
+      };
     }
     return { found: false, el: null, matchedText: "", candidates: visibleCandidates.slice(0, 6) };
   }
 
-  function positionOverlayForTarget(el, action, hintText, sensitive) {
-    if (!el || !ringEl || !pointerEl || !rippleEl || !hintEl) return;
+  function positionOverlayForTarget(el, action, hintText) {
+    if (!el || !ringEl || !pointerEl || !rippleEl || !hintEl) return null;
 
     const rect = el.getBoundingClientRect();
     const pad = 6;
@@ -528,16 +556,19 @@
     pointerEl.style.transform = `translate3d(${centerX}px, ${centerY}px, 0)`;
     lastPointerPos = { x: centerX, y: centerY };
 
-    const label = sensitive
-      ? "Type privately here (agent cannot enter)"
-      : hintText || (action === "type_here" ? "Type here" : action === "look_here" ? "Look here" : "Click here");
+    const label =
+      hintText ||
+      (action === "type_here" ? "Type here" : action === "look_here" ? "Look here" : "Click here");
     hintEl.textContent = label;
-    hintEl.classList.toggle("is-sensitive", sensitive);
 
     const placeAbove = top > 48;
-    const hintY = placeAbove ? Math.max(8, top - 38) : Math.min(window.innerHeight - 40, top + height + 10);
-    const hintX = Math.max(10, Math.min(window.innerWidth - 240, left));
+    const hintY = placeAbove
+      ? Math.max(8, top - 38)
+      : Math.min(window.innerHeight - 40, top + height + 10);
+    const hintX = Math.max(10, Math.min(window.innerWidth - 260, left));
     hintEl.style.transform = `translate3d(${hintX}px, ${hintY}px, 0)`;
+
+    return { centerX, centerY };
   }
 
   function stopTracking() {
@@ -557,11 +588,35 @@
     if (!ringEl || !pointerEl || !rippleEl || !hintEl) return;
 
     if (immediate) {
-      ringEl.classList.remove("is-visible", "is-type", "is-look", "is-sensitive", "is-confirmed");
-      rippleEl.classList.remove("is-clicking");
-      pointerEl.classList.remove("is-visible", "is-clicking");
-      hintEl.classList.remove("is-visible", "is-sensitive");
+      ringEl.classList.remove("is-visible", "is-type", "is-look", "is-confirmed");
+      rippleEl.classList.remove("is-clicking", "is-burst");
+      pointerEl.classList.remove("is-visible", "is-clicking", "is-pressing");
+      hintEl.classList.remove("is-visible");
     }
+  }
+
+  function primePointerGlide() {
+    pointerEl.style.transition = "none";
+    pointerEl.style.transform = `translate3d(${lastPointerPos.x}px, ${lastPointerPos.y}px, 0)`;
+    pointerEl.getBoundingClientRect();
+    pointerEl.style.transition = "";
+  }
+
+  function triggerRippleBurst() {
+    rippleEl.classList.remove("is-clicking", "is-burst");
+    rippleEl.getBoundingClientRect();
+    rippleEl.classList.add("is-burst");
+  }
+
+  function startTrackingTarget(el, action, hint) {
+    const track = () => {
+      if (!activeTargetEl || activeTargetEl !== el || !document.contains(el)) {
+        return;
+      }
+      positionOverlayForTarget(el, action, hint);
+      rafTrackingId = requestAnimationFrame(track);
+    };
+    rafTrackingId = requestAnimationFrame(track);
   }
 
   function highlightElement(command) {
@@ -573,61 +628,338 @@
       return {
         found: false,
         matched_text: "",
-        sensitive: false,
         candidates: result.candidates,
       };
     }
 
+    actionSequenceId += 1;
     stopTracking();
     activeTargetEl = result.el;
     activeAction = action;
-    const sensitive = isSensitiveField(result.el, result.matchedText);
 
     const rect = result.el.getBoundingClientRect();
     if (!isInViewport(rect)) {
       result.el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // Start pointer from last position so the glide animation is always visible.
-    pointerEl.style.transition = "none";
-    pointerEl.style.transform = `translate3d(${lastPointerPos.x}px, ${lastPointerPos.y}px, 0)`;
-    pointerEl.getBoundingClientRect();
-    pointerEl.style.transition = "";
+    primePointerGlide();
 
-    ringEl.classList.remove("is-type", "is-look", "is-sensitive", "is-confirmed");
-    if (sensitive) {
-      ringEl.classList.add("is-sensitive");
-    } else if (action === "type_here") {
+    ringEl.classList.remove("is-type", "is-look", "is-confirmed");
+    if (action === "type_here") {
       ringEl.classList.add("is-type");
     } else if (action === "look_here") {
       ringEl.classList.add("is-look");
     }
 
-    positionOverlayForTarget(result.el, action, hint, sensitive);
+    positionOverlayForTarget(result.el, action, hint);
     ringEl.classList.add("is-visible");
     hintEl.classList.add("is-visible");
 
-    const showClickAnimation = action === "click" && !sensitive;
-    pointerEl.classList.toggle("is-visible", !sensitive);
+    const showClickAnimation = action === "click";
+    pointerEl.classList.remove("is-pressing");
+    pointerEl.classList.add("is-visible");
     pointerEl.classList.toggle("is-clicking", showClickAnimation);
+    rippleEl.classList.remove("is-burst");
     rippleEl.classList.toggle("is-clicking", showClickAnimation);
 
-    const track = () => {
-      if (!activeTargetEl || !document.contains(activeTargetEl)) {
-        clearHighlight(true);
-        return;
-      }
-      positionOverlayForTarget(activeTargetEl, activeAction, hint, sensitive);
-      rafTrackingId = requestAnimationFrame(track);
-    };
-    rafTrackingId = requestAnimationFrame(track);
+    startTrackingTarget(result.el, action, hint);
 
     return {
       found: true,
       matched_text: result.matchedText,
-      sensitive,
       candidates: [],
     };
+  }
+
+  function dispatchMouseSequence(el) {
+    const rect = el.getBoundingClientRect();
+    const clientX = Math.round(rect.left + rect.width * 0.5);
+    const clientY = Math.round(rect.top + rect.height * 0.5);
+    const common = {
+      bubbles: true,
+      cancelable: true,
+      view: window,
+      clientX,
+      clientY,
+      button: 0,
+    };
+
+    try {
+      el.dispatchEvent(new PointerEvent("pointerdown", { ...common, pointerId: 1, isPrimary: true }));
+    } catch {
+      // Ignore environments without PointerEvent constructor support.
+    }
+    el.dispatchEvent(new MouseEvent("mousedown", common));
+    if (el instanceof HTMLElement) {
+      el.focus({ preventScroll: true });
+    }
+    try {
+      el.dispatchEvent(new PointerEvent("pointerup", { ...common, pointerId: 1, isPrimary: true }));
+    } catch {
+      // Ignore.
+    }
+    el.dispatchEvent(new MouseEvent("mouseup", common));
+    if (el instanceof HTMLElement) {
+      el.click();
+    } else {
+      el.dispatchEvent(new MouseEvent("click", common));
+    }
+  }
+
+  function setNativeValue(el, value) {
+    const proto =
+      el instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : el instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : HTMLInputElement.prototype;
+    const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
+    if (descriptor && typeof descriptor.set === "function") {
+      descriptor.set.call(el, value);
+    } else {
+      el.value = value;
+    }
+  }
+
+  function submitField(el) {
+    const keyOpts = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true };
+    el.dispatchEvent(new KeyboardEvent("keydown", keyOpts));
+    el.dispatchEvent(new KeyboardEvent("keypress", keyOpts));
+    el.dispatchEvent(new KeyboardEvent("keyup", keyOpts));
+
+    const form = el instanceof HTMLElement ? el.closest("form") : null;
+    if (form instanceof HTMLFormElement) {
+      if (typeof form.requestSubmit === "function") {
+        try {
+          form.requestSubmit();
+          return;
+        } catch {
+          // Fall back to submit button click or form.submit().
+        }
+      }
+      const submitBtn = form.querySelector("button[type='submit'], input[type='submit'], button:not([type])");
+      if (submitBtn instanceof HTMLElement) {
+        submitBtn.click();
+      } else {
+        form.submit();
+      }
+    }
+  }
+
+  async function performClickCommand(command, sendResponse) {
+    ensureOverlay();
+    const { label = "", hint = "" } = command;
+    const result = findTargetElement(label, "click");
+    if (!result.found || !result.el) {
+      sendResponse({ found: false, matched_text: "", candidates: result.candidates });
+      return;
+    }
+
+    const seq = ++actionSequenceId;
+    stopTracking();
+    activeTargetEl = result.el;
+    activeAction = "click";
+
+    const rect = result.el.getBoundingClientRect();
+    if (!isInViewport(rect)) {
+      result.el.scrollIntoView({ behavior: "smooth", block: "center" });
+      await sleep(260);
+    }
+    if (seq !== actionSequenceId) {
+      sendResponse({ found: true, matched_text: result.matchedText, clicked: false });
+      return;
+    }
+
+    const displayHint = hint || `Clicking "${result.matchedText.slice(0, 32)}"`;
+    primePointerGlide();
+    ringEl.classList.remove("is-type", "is-look", "is-confirmed");
+    positionOverlayForTarget(result.el, "click", displayHint);
+    ringEl.classList.add("is-visible");
+    hintEl.classList.add("is-visible");
+    pointerEl.classList.remove("is-clicking", "is-pressing");
+    pointerEl.classList.add("is-visible");
+    rippleEl.classList.remove("is-clicking", "is-burst");
+
+    // Wait for cursor glide to reach the target cleanly.
+    await sleep(390);
+    if (seq !== actionSequenceId || !document.contains(result.el)) {
+      sendResponse({ found: true, matched_text: result.matchedText, clicked: false });
+      return;
+    }
+
+    // Visible click press + ripple burst + green confirmation flash.
+    positionOverlayForTarget(result.el, "click", displayHint);
+    pointerEl.classList.add("is-pressing");
+    triggerRippleBurst();
+    ringEl.classList.add("is-confirmed");
+    await sleep(140);
+    pointerEl.classList.remove("is-pressing");
+
+    // Ack right before clicking so link navigation cannot drop the response.
+    sendResponse({ found: true, matched_text: result.matchedText, clicked: true });
+
+    setTimeout(() => {
+      if (!document.contains(result.el)) return;
+      isAgentActing = true;
+      try {
+        dispatchMouseSequence(result.el);
+      } finally {
+        isAgentActing = false;
+      }
+      clearTimerId = setTimeout(() => {
+        if (seq === actionSequenceId) {
+          clearHighlight(true);
+        }
+      }, 420);
+    }, 20);
+  }
+
+  async function performFillCommand(command, sendResponse) {
+    ensureOverlay();
+    const { label = "", value = "", submit = false, hint = "" } = command;
+    const result = findTargetElement(label, "fill");
+    if (!result.found || !result.el) {
+      sendResponse({ found: false, matched_text: "", candidates: result.candidates });
+      return;
+    }
+
+    const el = result.el;
+    const seq = ++actionSequenceId;
+    stopTracking();
+    activeTargetEl = el;
+    activeAction = "type_here";
+
+    const rect = el.getBoundingClientRect();
+    if (!isInViewport(rect)) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      await sleep(260);
+    }
+    if (seq !== actionSequenceId) {
+      sendResponse({ found: true, matched_text: result.matchedText, filled: false });
+      return;
+    }
+
+    const displayHint = hint || `Filling "${result.matchedText.slice(0, 28)}"`;
+    primePointerGlide();
+    ringEl.classList.remove("is-look", "is-confirmed");
+    ringEl.classList.add("is-type");
+    positionOverlayForTarget(el, "type_here", displayHint);
+    ringEl.classList.add("is-visible");
+    hintEl.classList.add("is-visible");
+    pointerEl.classList.remove("is-clicking", "is-pressing");
+    pointerEl.classList.add("is-visible");
+    rippleEl.classList.remove("is-clicking", "is-burst");
+
+    // Glide cursor to input and visibly click into it.
+    await sleep(360);
+    if (seq !== actionSequenceId || !document.contains(el)) {
+      sendResponse({ found: true, matched_text: result.matchedText, filled: false });
+      return;
+    }
+
+    positionOverlayForTarget(el, "type_here", displayHint);
+    pointerEl.classList.add("is-pressing");
+    triggerRippleBurst();
+    await sleep(110);
+    pointerEl.classList.remove("is-pressing");
+
+    isAgentActing = true;
+    try {
+      if (el instanceof HTMLElement) {
+        el.focus({ preventScroll: true });
+      }
+
+      if (el instanceof HTMLSelectElement) {
+        const wantNorm = normalizeText(value);
+        const options = Array.from(el.options);
+        const match =
+          options.find((opt) => normalizeText(opt.text) === wantNorm || normalizeText(opt.value) === wantNorm) ||
+          options.find((opt) => normalizeText(opt.text).includes(wantNorm));
+        if (!match) {
+          sendResponse({
+            found: true,
+            matched_text: result.matchedText,
+            error: `option '${value}' not found`,
+          });
+          return;
+        }
+        setNativeValue(el, match.value);
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+        const wantChecked = !["false", "0", "no", "off", "unchecked"].includes(
+          String(value).trim().toLowerCase()
+        );
+        if (el.checked !== wantChecked) {
+          el.click();
+        }
+      } else if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        // Visible step-by-step typing animation (capped at ~420ms so voice stays snappy).
+        const text = String(value);
+        const steps = Math.min(Math.max(text.length, 1), 14);
+        const stepDelay = steps > 1 ? Math.min(34, Math.floor(380 / steps)) : 0;
+        for (let i = 1; i <= steps; i += 1) {
+          const endIdx = Math.ceil((text.length * i) / steps);
+          setNativeValue(el, text.slice(0, endIdx));
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          if (i < steps && stepDelay > 0) {
+            await sleep(stepDelay);
+          }
+        }
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (el instanceof HTMLElement && el.isContentEditable) {
+        el.textContent = String(value);
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      } else {
+        sendResponse({
+          found: true,
+          matched_text: result.matchedText,
+          error: "element is not editable",
+        });
+        return;
+      }
+    } finally {
+      isAgentActing = false;
+    }
+
+    ringEl.classList.add("is-confirmed");
+
+    // Ack before optional form submit so navigation does not drop the response.
+    sendResponse({ found: true, matched_text: result.matchedText, filled: true });
+
+    if (submit) {
+      setTimeout(() => {
+        if (!document.contains(el)) return;
+        isAgentActing = true;
+        try {
+          submitField(el);
+        } finally {
+          isAgentActing = false;
+        }
+      }, 60);
+    }
+
+    clearTimerId = setTimeout(() => {
+      if (seq === actionSequenceId) {
+        clearHighlight(true);
+      }
+    }, 520);
+  }
+
+  function performScrollCommand(command) {
+    ensureOverlay();
+    const direction = command.direction || "down";
+    const delta = Math.round(window.innerHeight * 0.72);
+    if (direction === "up") {
+      window.scrollBy({ top: -delta, behavior: "smooth" });
+    } else if (direction === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (direction === "bottom") {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    } else {
+      window.scrollBy({ top: delta, behavior: "smooth" });
+    }
+    return { found: true, direction };
   }
 
   function setGuideActive(active, guideLabel) {
@@ -643,11 +975,11 @@
     return { found: true, active: Boolean(active) };
   }
 
-  // Auto-dismiss with a brief green confirmation flash when the person clicks the highlighted target.
+  // Auto-dismiss with a brief green confirmation flash when the person manually clicks the highlighted target.
   document.addEventListener(
     "click",
     (event) => {
-      if (!activeTargetEl || !ringEl) return;
+      if (isAgentActing || !activeTargetEl || !ringEl) return;
       const target = event.target;
       if (target instanceof Node && (target === activeTargetEl || activeTargetEl.contains(target))) {
         stopTracking();
@@ -666,6 +998,18 @@
     }
     if (message.type === "highlight") {
       sendResponse(highlightElement(message));
+      return false;
+    }
+    if (message.type === "click") {
+      performClickCommand(message, sendResponse);
+      return true;
+    }
+    if (message.type === "fill") {
+      performFillCommand(message, sendResponse);
+      return true;
+    }
+    if (message.type === "scroll") {
+      sendResponse(performScrollCommand(message));
       return false;
     }
     if (message.type === "clear") {

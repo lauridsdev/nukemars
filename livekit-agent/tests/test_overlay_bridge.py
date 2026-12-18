@@ -95,19 +95,23 @@ def test_command_roundtrip_with_websocket_ack_and_ping() -> None:
                     async with session.post(
                         f"{base_url}/command",
                         json={
-                            "type": "highlight",
-                            "label": "Reisepass",
-                            "action": "click",
-                            "hint": "Open passport service",
+                            "type": "fill",
+                            "label": "Suche",
+                            "action": "type_here",
+                            "value": "Reisepass",
+                            "submit": True,
+                            "hint": "Searching passport service",
                         },
                     ) as resp:
                         assert resp.status == 200
                         body = await resp.json()
 
                     received = await ws_task
-                    assert received["type"] == "highlight"
-                    assert received["label"] == "Reisepass"
-                    assert received["hint"] == "Open passport service"
+                    assert received["type"] == "fill"
+                    assert received["label"] == "Suche"
+                    assert received["value"] == "Reisepass"
+                    assert received["submit"] is True
+                    assert received["hint"] == "Searching passport service"
                     assert body["delivered"] is True
                     assert body["ack"]["found"] is True
                     assert body["ack"]["matched_text"] == "Reisepass"

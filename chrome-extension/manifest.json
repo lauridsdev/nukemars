@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "f* with bureaucracy",
   "version": "0.1.0",
-  "description": "Highlights the next step on a government website while the guide talks you through the process.",
+  "description": "Visibly highlights, clicks, scrolls, and fills forms on a government website while the guide talks you through the process.",
   "permissions": ["tabs", "alarms", "storage", "tabGroups"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "action": {

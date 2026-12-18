@@ -165,6 +165,20 @@ async function handleBridgeCommand(command) {
     await ensureTabGroup(targetTab, command.guide_label);
   }
 
+  if (command.type === "navigate") {
+    if (!isWebUrl(command.url)) {
+      await sendAck(requestId, { found: false, reason: "invalid_url" });
+      return;
+    }
+    try {
+      await chrome.tabs.update(targetTab.id, { url: command.url });
+      await sendAck(requestId, { found: true, url: command.url });
+    } catch {
+      await sendAck(requestId, { found: false, reason: "navigation_failed" });
+    }
+    return;
+  }
+
   try {
     const response = await chrome.tabs.sendMessage(targetTab.id, command);
     await sendAck(requestId, response || { found: true });
@@ -264,6 +278,29 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (pinnedTabId === tabId) {
     await setSessionState({ [STORAGE_KEYS.PINNED_TAB_ID]: null });
     await updateBadge();
+  }
+});
+
+// Keep the active border glow visible across page navigations on the guided tab.
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete" || !isWebUrl(tab.url) || isPlaygroundUrl(tab.url)) {
+    return;
+  }
+  const { pinnedTabId, guideActive } = await getSessionState();
+  if (!guideActive) {
+    return;
+  }
+  if (pinnedTabId !== null && pinnedTabId !== tabId) {
+    return;
+  }
+  try {
+    await chrome.tabs.sendMessage(tabId, {
+      type: "set_active",
+      active: true,
+      guide_label: "f* with bureaucracy",
+    });
+  } catch {
+    // Content script may not be ready on restricted pages.
   }
 });
 
