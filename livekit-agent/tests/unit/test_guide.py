@@ -149,3 +149,12 @@ def test_vignette_guide_asks_before_highlighting_user_choices() -> None:
     assert "always follow the live screen" in instructions
     assert "this story uses the car" not in instructions
     assert "very short" in guide.greeting.lower()
+
+
+def test_vignette_guide_loads_the_demo_script_without_overriding_the_screen() -> None:
+    instructions = vignette_guide().instructions.lower()
+
+    assert "demo script: yearly digital vignette" in instructions
+    assert "if the screen and the script disagree, the screen wins" in instructions
+    assert "always follow the live screen" in instructions
+    assert "this story uses the car" not in instructions

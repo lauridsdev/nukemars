@@ -9,6 +9,7 @@ the page that was opened; without one, the guide stays on the ASFINAG shop.
 import logging
 import os
 import re
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -23,6 +24,8 @@ TARGET_URL_ENV = "NUKEMARS_TARGET_URL"
 DEFAULT_AGENT_NAME = "nukemars"
 AGENT_NAME_ENV = "NUKEMARS_AGENT_NAME"
 _AGENT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+VIGNETTE_DEMO_SCRIPT = _REPO_ROOT / "mazed-integration" / "agent-config" / "vignette-demo.md"
 
 
 class Guide(BaseModel):
@@ -79,6 +82,11 @@ def resolve_agent_name(agent_name: str | None = None) -> str:
     return DEFAULT_AGENT_NAME
 
 
+def load_vignette_demo_script() -> str:
+    """Read the hackathon cue card. The live screen still outranks it."""
+    return VIGNETTE_DEMO_SCRIPT.read_text(encoding="utf-8").strip()
+
+
 def vignette_guide(target_url: str | None = None) -> Guide:
     """Guide for buying a digital vignette on the ASFINAG toll shop.
 
@@ -86,6 +94,7 @@ def vignette_guide(target_url: str | None = None) -> Guide:
     which page the session opened and which tab the person should share.
     """
     url = resolve_target_url(target_url)
+    script = load_vignette_demo_script()
     return Guide(
         agent_name=resolve_agent_name(),
         voice="sophie",
@@ -225,6 +234,18 @@ Limits:
   password, PIN, or ID Austria code, and never read those values back.
 - Do not invent fees, deadlines, office addresses, or legal requirements
   beyond the sourced facts above.
+
+Hackathon demo script:
+The document below is the planned walkthrough. It is context for this demo:
+the joke for each page, the answer they are likely to give, and the stop
+before payment. Speak only the beat for the page you can see right now.
+Ask that beat's question and wait. Do not recite a later beat.
+
+"""
+        + script
+        + """
+
+If the screen and the script disagree, the screen wins.
 """,
     )
 

@@ -57,7 +57,7 @@ Im Worker-Log müssen zuerst diese Zeilen stehen:
 3. Im Worker-Log müssen `received job request` und danach `Percept-1 ready` stehen.
 4. Optional: Ein Klick auf das Extension-Icon auf der Behördenseite pinnt den Tab und öffnet bzw. fokussiert den Playground automatisch.
 
-Der Agent führt auf Englisch durch die Vignetten-Quest (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, tippt nichts, erfindet keine Gebühren und fragt Kennzeichen, E-Mail und Zahlungsdaten nicht ab. Preise und die 18-Tage-Regel nennt er mit dem Stand aus der Quest. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`.
+Der Agent führt auf Englisch durch die Vignetten-Quest (siehe [gamification.md](gamification.md) und [`mazed-integration/flows/vignette.md`](../mazed-integration/flows/vignette.md)). Er klickt nichts, tippt nichts, erfindet keine Gebühren und fragt Kennzeichen, E-Mail und Zahlungsdaten nicht ab. Preise und die 18-Tage-Regel nennt er mit dem Stand aus der Quest. Der Text dafür steht in `livekit-agent/nukemars_agent/guide.py`. Zusätzlich lädt der Guide das Demo-Skript [`mazed-integration/agent-config/vignette-demo.md`](../mazed-integration/agent-config/vignette-demo.md): Witze, wahrscheinliche Antworten, Stopp vor der Bezahlung. Weicht die sichtbare Seite vom Skript ab, gilt die Seite.
 
 ## Checks
 
