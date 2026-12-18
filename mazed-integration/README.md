@@ -8,10 +8,10 @@ Bekanntes und offene Punkte stehen in [research/mazed.md](../docs/research/mazed
 
 ## Aufgaben
 
-1. **Agent anlegen** im Mazed Agent Canvas: Persönlichkeit, Begrüßung, Sprache, Verhalten.
+1. **Worker starten** statt Canvas: [So startet ihr den Agent](../docs/livekit-agent.md). Persönlichkeit und Begrüßung stehen in `livekit-agent/nukemars_agent/guide.py`.
 2. **Abläufe pro Use Case**: Für jeden Amtsweg ein Gesprächsablauf, der zur Use-Case-Beschreibung in `flows/` passt.
-3. **Wissen anbinden**: Entweder die Use-Case-Beschreibungen als Mazed-Wissensbasis hochladen, oder per Native Action den Retrieval-Agent aufrufen. Beides testen.
-4. **Einbindung ins Frontend**: Mit dem Frontend-Team klären, wie die Session startet und wie Kontext übergeben wird.
+3. **Wissen anbinden**: Als Function Tool im Worker, der den Retrieval-Agent aufruft. Der Tool-Code fehlt noch. Mazed ruft unsere URL nicht selbst auf.
+4. **Einbindung ins Frontend**: Dieselbe LiveKit-URL wie der Worker (`NEXT_PUBLIC_LIVEKIT_URL`). Die Übergabe von Use Case und Chat-Kontext an den Job ist noch offen.
 5. **Leitplanken**: Der Agent liest keine sensiblen Daten vor, fragt nicht nach Passwörtern oder Ausweisnummern und klickt nichts selbst.
 
 ## Verhalten des Agents (Entwurf)

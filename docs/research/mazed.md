@@ -1,6 +1,6 @@
 # Recherche: Mazed
 
-Stand: 18. Dezember 2026. Für den Hackathon zählt [Percept-1 für LiveKit](https://percept.mazed.ai/). Das ist ein Realtime-Modell (`livekit-plugins-mazed`), kein Canvas-Widget. Der Worker liegt in [`livekit-agent/`](../../livekit-agent/README.md). Er braucht `MAZED_API_KEY` plus die LiveKit-Zugangsdaten. Agent-ID, Workspace-ID und Replication sind keine Felder dieser API. Die Beta versteht und spricht nur Englisch.
+Stand: 18. Dezember 2026. Für den Hackathon zählt [Percept-1 für LiveKit](https://percept.mazed.ai/). Das ist ein Realtime-Modell (`livekit-plugins-mazed`), kein Canvas-Widget. Der Worker liegt in [`livekit-agent/`](../../livekit-agent/README.md). Start: [livekit-agent.md](../livekit-agent.md). Er braucht `MAZED_API_KEY` plus die LiveKit-Zugangsdaten. Agent-ID, Workspace-ID und Replication sind keine Felder dieser API. Die Beta versteht und spricht nur Englisch.
 
 Die Produktseiten unter mazed.ai beschreiben zusätzlich die Canvas-Plattform. Deren Doku unter mazed.ai/docs ist weiter ein Platzhalter. Der Abschnitt darunter bleibt die ältere Recherche zu dieser Plattform.
 

@@ -21,6 +21,7 @@ Mehr dazu: [docs/vision.md](docs/vision.md)
 - [Schnittstellen](docs/api-contracts.md): Datenformate zwischen den Teilen
 - [Nutzerabläufe](docs/user-flows.md): Demo-Ablauf Reisepass und weitere Kandidaten
 - [Offene Fragen](docs/open-questions.md): Was wir noch klären müssen
+- [LiveKit-Agent starten](docs/livekit-agent.md): Worker mit Percept-1 lokal anwerfen und einen Raum joinen
 - Recherche: [America.gov](docs/research/america-gov.md), [Mazed](docs/research/mazed.md)
 
 ## Cursor Agent Skills
