@@ -20,7 +20,8 @@ Im Playground muss **Agent name** `nukemars` sein, bevor du auf Connect klickst.
 | --- | --- |
 | [`frontend/`](frontend/README.md) | Chat-Oberfläche, Antworten mit Quellen, Start der Mazed-Begleitung |
 | [`retrieval-agent/`](retrieval-agent/README.md) | Sucht in österreichischen Behördenquellen und antwortet mit Quellen |
-| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1 (Sprache und Bildschirm) |
+| [`livekit-agent/`](livekit-agent/README.md) | LiveKit-Worker mit Mazed Percept-1 (Sprache, Bildschirm, Overlay-Tools & lokale Bridge) |
+| [`chrome-extension/`](chrome-extension/README.md) | Manifest-V3-Extension für Klick- und Highlight-Animationen auf dem geteilten Tab |
 | [`mazed-integration/`](mazed-integration/README.md) | Abläufe pro Amtsweg, die der LiveKit-Agent nutzt |
 | [`docs/`](docs/) | Vision, Architektur, Schnittstellen, Recherche, offene Fragen |
 

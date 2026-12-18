@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEMO="$ROOT/.demo"
 PLAYGROUND="$DEMO/agents-playground"
 PLAYGROUND_URL="http://127.0.0.1:3000/#agent=nukemars&mic=1&screen=1&audio=1&video=1&chat=1"
+started_bridge=0
 started_worker=0
 started_playground=0
 
@@ -15,6 +16,9 @@ cleanup() {
   fi
   if [[ "$started_worker" == 1 && -f "$DEMO/worker.pid" ]]; then
     kill "$(cat "$DEMO/worker.pid")" >/dev/null 2>&1 || true
+  fi
+  if [[ "$started_bridge" == 1 && -f "$DEMO/bridge.pid" ]]; then
+    kill "$(cat "$DEMO/bridge.pid")" >/dev/null 2>&1 || true
   fi
 }
 trap cleanup EXIT INT TERM
@@ -28,6 +32,37 @@ done
 
 python3 "$ROOT/scripts/demo_support.py" check-env
 mkdir -p "$DEMO"
+
+if curl -sf -o /dev/null "http://127.0.0.1:8765/health"; then
+  echo "Overlay-Bridge läuft schon auf http://127.0.0.1:8765."
+else
+  echo "Starte Overlay-Bridge. Log: $DEMO/bridge.log"
+  (
+    cd "$ROOT/livekit-agent"
+    uv sync
+    exec uv run python -m nukemars_agent.overlay_bridge
+  ) >"$DEMO/bridge.log" 2>&1 &
+  echo $! >"$DEMO/bridge.pid"
+  started_bridge=1
+  ready=0
+  for _ in $(seq 1 60); do
+    if curl -sf -o /dev/null "http://127.0.0.1:8765/health"; then
+      ready=1
+      break
+    fi
+    if ! kill -0 "$(cat "$DEMO/bridge.pid")" >/dev/null 2>&1; then
+      echo "Overlay-Bridge ist abgebrochen. Letzte Zeilen:"
+      tail -n 40 "$DEMO/bridge.log"
+      exit 1
+    fi
+    sleep 0.5
+  done
+  if [[ "$ready" != 1 ]]; then
+    echo "Overlay-Bridge antwortet nicht. Letzte Zeilen:"
+    tail -n 40 "$DEMO/bridge.log"
+    exit 1
+  fi
+fi
 
 if pgrep -f "agent.py dev" >/dev/null 2>&1; then
   echo "Worker läuft schon. Es bleibt bei einem Prozess mit dem Namen nukemars."
@@ -103,6 +138,7 @@ fi
 
 echo
 echo "Playground: $PLAYGROUND_URL"
+echo "Overlay-Bridge: http://127.0.0.1:8765/health (Chrome-Extension aus chrome-extension/ laden)"
 echo "Agent name muss nukemars sein. Dann Connect, Mikrofon erlauben, einen Browser-Tab teilen."
 echo "Englisch sprechen. Im Worker-Log müssen received job request und Percept-1 ready stehen."
 if [[ "$started_worker" == 1 ]]; then
@@ -111,7 +147,7 @@ else
   echo "Worker-Log: das Terminal, in dem agent.py dev schon läuft."
 fi
 
-if [[ "$started_worker" == 1 || "$started_playground" == 1 ]]; then
+if [[ "$started_bridge" == 1 || "$started_worker" == 1 || "$started_playground" == 1 ]]; then
   echo "Beenden mit Ctrl-C."
   wait
 fi
